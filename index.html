@@ -689,6 +689,8 @@ document.getElementById('loginErr').textContent = '';
           AUTH.pin = parsed.pin;
           loadAllData().then(ok => {
             if (ok) document.getElementById('loginOverlay').style.display = 'none';
+            if (ok) resetAutoLockTimer();
+
           });
         } catch (e) {}
       }
