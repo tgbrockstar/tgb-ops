@@ -1,7 +1,7 @@
 {
   "name": "TGB OPS — The Gully Bites",
   "short_name": "TGB OPS",
-  "description": "Kitchen operations, daily prep, inventory, orders, and checklists for The Gully Bites.",
+  "description": "Kitchen Operations, Batch Prep, Par Counts, Inventory & Checklists for The Gully Bites.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
@@ -10,13 +10,13 @@
   "theme_color": "#101010",
   "icons": [
     {
-      "src": "icon-192.png",
+      "src": "./icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any maskable"
     },
     {
-      "src": "icon-512.png",
+      "src": "./icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"
