@@ -2,93 +2,55 @@ const CACHE_NAME = 'tgb-ops-v1';
 const APP_SHELL = [
   './',
   './index.html',
-  './manifest.json'
+  './manifest.json',
+  './icon-192.png',
+  './icon-512.png'
 ];
 
-// Install: cache core app shell
-self.addEventListener('install', event => {
+self.addEventListener('install', function(event) {
   event.waitUntil(
-    caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL))
+    caches.open(CACHE_NAME).then(function(cache) {
+      return cache.addAll(APP_SHELL);
+    })
   );
   self.skipWaiting();
 });
 
-// Activate: clean up old caches
-self.addEventListener('activate', event => {
+self.addEventListener('activate', function(event) {
   event.waitUntil(
-    caches.keys().then(keys =>
-      Promise.all(
-        keys
-          .filter(key => key !== CACHE_NAME)
-          .map(key => caches.delete(key))
-      )
-    )
+    caches.keys().then(function(keys) {
+      return Promise.all(
+        keys.map(function(key) {
+          if (key !== CACHE_NAME) {
+            return caches.delete(key);
+          }
+        })
+      );
+    })
   );
   self.clients.claim();
 });
 
-// Fetch: network first so live data & updates always stay fresh
-self.addEventListener('fetch', event => {
-  if (event.request.method !== 'GET') return;
-  event.respondWith(
-    fetch(event.request)
-      .then(response => {
-        const copy = response.clone();
-        caches.open(CACHE_NAME).then(cache => cache.put(event.request, copy));
-        return response;
-      })
-      .catch(() => caches.match(event.request))
-  );
-});
-
-// Push: show lock-screen notification when Supabase sends an alert
-self.addEventListener('push', event => {
-  let payload = {
-    title: 'TGB OPS Alert',
-    body: 'New kitchen update needs attention.',
-    url: './index.html'
-  };
-
-  if (event.data) {
-    try {
-      const data = event.data.json();
-      payload = {
-        title: data.title || payload.title,
-        body: data.body || payload.body,
-        url: data.url || payload.url
-      };
-    } catch (e) {
-      payload.body = event.data.text();
-    }
+self.addEventListener('fetch', function(event) {
+  const req = event.request;
+  // Always bypass cache for Google Apps Script API calls and non-GET requests
+  if (req.method !== 'GET' || req.url.includes('script.google.com') || req.url.includes('script.googleusercontent.com')) {
+    return;
   }
 
-  event.waitUntil(
-    self.registration.showNotification(payload.title, {
-      body: payload.body,
-      icon: './icon-192.png',
-      badge: './icon-192.png',
-      vibrate: [200, 100, 200],
-      data: { url: payload.url }
-    })
-  );
-});
-
-// Tap notification: focus existing tab or open TGB OPS
-self.addEventListener('notificationclick', event => {
-  event.notification.close();
-  const targetUrl = (event.notification.data && event.notification.data.url) || './index.html';
-
-  event.waitUntil(
-    clients.matchAll({ type: 'window', includeUncontrolled: true }).then(windowClients => {
-      for (const client of windowClients) {
-        if ('focus' in client) {
-          client.navigate(targetUrl);
-          return client.focus();
-        }
-      }
-      if (clients.openWindow) {
-        return clients.openWindow(targetUrl);
-      }
-    })
+  event.respondWith(
+    fetch(req)
+      .then(function(res) {
+        const copy = res.clone();
+        caches.open(CACHE_NAME).then(function(cache) {
+          cache.put(req, copy);
+        });
+        return res;
+      })
+      .catch(function() {
+        return caches.match(req).then(function(cached) {
+          return cached || caches.match('./index.html');
+        });
+      })
   );
 });
