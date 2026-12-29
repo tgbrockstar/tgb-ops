@@ -615,6 +615,31 @@
         '<td><span class="badge ' + (String(c['status']).toLowerCase() === 'used' ? 'badge-ok' : 'badge-warn') + '">' + esc(c['status'] || 'Open') + '</span></td></tr>'
       ).join('') || '<tr><td colspan="6" style="color:var(--muted);padding:16px;">No credits visible.</td></tr>';
     }
+// === 150-SECOND INACTIVITY AUTO-LOCK ===
+const INACTIVITY_LIMIT_MS = 150 * 1000; // 150 seconds (2.5 min)
+let autoLockTimer = null;
+
+function lockAppScreen() {
+  clearTimeout(autoLockTimer);
+  autoLockTimer = null;
+  sessionStorage.removeItem('tgb_auth');
+  AUTH = { user: '', pin: '', name: '', role: '' };
+  document.getElementById('loginPin').value = '';
+  document.getElementById('loginErr').textContent = 'Locked after 150s of inactivity.';
+  document.getElementById('loginOverlay').style.display = 'flex';
+}
+
+function resetAutoLockTimer() {
+  // Only run the timer while someone is logged in
+  if (document.getElementById('loginOverlay').style.display === 'none') {
+    clearTimeout(autoLockTimer);
+    autoLockTimer = setTimeout(lockAppScreen, INACTIVITY_LIMIT_MS);
+  }
+}
+
+['click', 'touchstart', 'keydown', 'scroll', 'pointerdown'].forEach(function(evt) {
+  document.addEventListener(evt, resetAutoLockTimer, { passive: true });
+});
 
     document.addEventListener('DOMContentLoaded', function() {
       document.getElementById('btnLoginSubmit').addEventListener('click', doLogin);
