@@ -323,6 +323,8 @@
       if (ok) {
         sessionStorage.setItem('tgb_auth', JSON.stringify({ user: u, pin: p }));
         document.getElementById('loginOverlay').style.display = 'none';
+        resetAutoLockTimer();
+
         errEl.textContent = '';
       } else {
         errEl.textContent = 'Invalid username or PIN.';
@@ -649,6 +651,9 @@ function resetAutoLockTimer() {
         AUTH = { user: '', pin: '', name: '', role: '' };
         document.getElementById('loginPin').value = '';
         document.getElementById('loginOverlay').style.display = 'flex';
+        lockAppScreen();
+document.getElementById('loginErr').textContent = '';
+
       });
 
       document.getElementById('btnBackHome').addEventListener('click', function() { switchView('overview'); });
