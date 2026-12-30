@@ -16,31 +16,27 @@
     * { box-sizing:border-box; margin:0; padding:0; }
     body { font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); min-height:100vh; font-size:15px; }
 
-    /* BLINKING ALERTS */
     @keyframes blinkRed { 0%,100%{background:rgba(255,59,63,0.18);border-color:var(--red);} 50%{background:rgba(255,59,63,0.45);border-color:#ff8a8c;} }
     @keyframes blinkOrange { 0%,100%{background:rgba(241,90,36,0.12);border-color:var(--accent);} 50%{background:rgba(241,90,36,0.34);border-color:#ff946b;} }
     .blink-oos { animation:blinkRed 1s infinite; border-left:4px solid var(--red) !important; }
     .blink-low24 { animation:blinkOrange 1.4s infinite; border-left:4px solid var(--accent) !important; }
 
-    /* BUTTONS */
-    .btn { background:var(--accent); color:#fff; border:none; border-radius:10px; padding:11px 16px; font-size:0.95rem; font-weight:700; cursor:pointer; touch-action:manipulation; transition:transform 0.06s, background 0.12s; }
+    .btn { background:var(--accent); color:#fff; border:none; border-radius:10px; padding:11px 16px; font-size:0.95rem; font-weight:700; cursor:pointer; touch-action:manipulation; }
     .btn:hover { background:var(--accent-hover); }
-    .btn:active { transform:scale(0.96); }
-    .btn-sm { padding:8px 12px; font-size:0.86rem; border-radius:8px; }
+    .btn-sm { padding:8px 12px; font-size:0.85rem; border-radius:8px; }
     .btn-success { background:var(--green); color:#071a0c; }
     .btn-danger { background:var(--red); color:#fff; }
     .btn-outline { background:transparent; border:1px solid var(--border); color:#fff; }
     .btn-outline:hover { border-color:var(--accent); color:var(--accent); }
 
     header { background:#0a0a0a; border-bottom:2px solid var(--accent); padding:13px 18px; display:flex; align-items:center; justify-content:space-between; position:sticky; top:0; z-index:50; }
-    .brand-title { font-weight:900; color:var(--accent); font-size:1.3rem; letter-spacing:0.4px; }
-    .brand-sub { color:var(--muted); font-size:0.82rem; margin-left:10px; }
+    .brand-title { font-weight:900; color:var(--accent); font-size:1.3rem; }
+    .brand-sub { color:#FFFFFF; font-size:0.95rem; font-weight:700; margin-left:10px; }
     main { padding:18px; max-width:1320px; margin:0 auto; }
     .view { display:none; } .view.active { display:block; }
 
-    /* TILES */
     .tile-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(175px,1fr)); gap:16px; margin-bottom:16px; }
-    .ops-tile { position:relative; background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:26px 16px; text-align:center; cursor:pointer; user-select:none; transition:border-color 0.12s, background 0.12s; }
+    .ops-tile { position:relative; background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:26px 16px; text-align:center; cursor:pointer; user-select:none; }
     .ops-tile:hover { background:var(--surface-2); border-color:var(--accent); }
     .ops-tile.urgent { border-color:var(--accent); }
     .tile-icon { font-size:2.2rem; margin-bottom:8px; }
@@ -51,12 +47,11 @@
     .tile-badge.high { background:var(--red); color:#fff; }
     .tile-badge.low { background:var(--accent); color:#fff; }
 
-    /* PREP DASHBOARD */
     .prep-kpis { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-bottom:12px; }
     .prep-kpi { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:16px; text-align:center; }
     .prep-kpi .num { font-size:2rem; font-weight:900; color:var(--accent); }
     .prep-kpi.done .num { color:var(--green); }
-    .prep-kpi .lbl { font-size:0.8rem; color:var(--muted); text-transform:uppercase; margin-top:4px; letter-spacing:0.4px; }
+    .prep-kpi .lbl { font-size:0.8rem; color:var(--muted); text-transform:uppercase; margin-top:4px; }
     .progress-track { width:100%; height:14px; background:#222; border-radius:999px; overflow:hidden; margin-bottom:16px; border:1px solid var(--border); }
     .progress-fill { height:100%; background:var(--accent); width:0%; transition:width 0.25s ease; }
 
@@ -64,8 +59,8 @@
     .toolbar { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-bottom:14px; }
     input, select, textarea { background:var(--surface-2); border:1px solid var(--border); color:#fff; padding:9px 12px; border-radius:8px; font-size:0.9rem; }
     table { width:100%; border-collapse:collapse; font-size:0.9rem; }
-    th, td { text-align:left; padding:12px 10px; border-bottom:1px solid var(--border); vertical-align:middle; }
-    th { color:var(--muted); font-size:0.78rem; text-transform:uppercase; letter-spacing:0.4px; }
+    th, td { text-align:left; padding:11px 10px; border-bottom:1px solid var(--border); vertical-align:middle; }
+    th { color:var(--muted); font-size:0.78rem; text-transform:uppercase; }
 
     .badge { display:inline-block; padding:4px 9px; border-radius:999px; font-size:0.76rem; font-weight:800; }
     .badge-oos { background:var(--red); color:#fff; }
@@ -73,7 +68,6 @@
     .badge-ok { background:rgba(53,184,90,0.18); color:var(--green); }
     .badge-loc { background:#252525; color:#fff; border:1px solid #3f3f3f; }
 
-    /* PIN PAD */
     .pin-dots { display:flex; justify-content:center; gap:14px; margin:14px 0 18px; }
     .pin-dot { width:15px; height:15px; border-radius:50%; border:2px solid #555; }
     .pin-dot.filled { background:var(--accent); border-color:var(--accent); }
@@ -89,7 +83,6 @@
     .step-row { display:flex; gap:12px; align-items:center; padding:12px; border-bottom:1px solid var(--border); cursor:pointer; font-size:0.98rem; }
     .step-row.done span { text-decoration:line-through; color:var(--muted); }
 
-    /* MODALS (PREP CARD & WHATSAPP CONFIRM) */
     #prepCardOverlay, #waModalOverlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.92); z-index:200; overflow-y:auto; padding:18px; align-items:center; justify-content:center; }
     #prepCardOverlay.open { display:block; }
     #waModalOverlay.open { display:flex; }
@@ -128,7 +121,7 @@
   <!-- WHATSAPP SEND CONFIRMATION POPUP -->
   <div id="waModalOverlay">
     <div class="modal-box">
-      <h2 style="color:var(--accent);margin-bottom:8px;">Did you send this order to the supplier?</h2>
+      <h2 style="color:var(--accent);margin-bottom:8px;">Did you send this order?</h2>
       <p id="waModalInfo" style="color:var(--muted);font-size:0.9rem;margin-bottom:18px;"></p>
       <div style="display:flex;gap:12px;justify-content:center;">
         <button class="btn btn-success" style="flex:1;" onclick="confirmWaSent(true)">YES – Order Sent</button>
@@ -137,16 +130,14 @@
     </div>
   </div>
 
+  <!-- CLEAN HEADER (NO LIVE PILL, NAME ONLY) -->
   <header>
     <div>
       <button id="btnBackHome" class="btn btn-sm btn-outline" style="display:none;margin-right:8px;" onclick="switchView('overview')">&#8592; Home</button>
       <span class="brand-title">TGB OPS</span>
-      <span class="brand-sub" id="staffBadge">Gully Bites, Desi Vibes!</span>
+      <span class="brand-sub" id="staffBadge"></span>
     </div>
-    <div style="display:flex;align-items:center;gap:10px;">
-      <span id="syncPill" style="font-size:0.8rem;color:var(--muted);">● Ready</span>
-      <button class="btn btn-sm btn-outline" onclick="lockAppScreen()">Lock</button>
-    </div>
+    <button class="btn btn-sm btn-outline" onclick="lockAppScreen()">Lock</button>
   </header>
 
   <main>
@@ -166,7 +157,7 @@
       </div>
     </section>
 
-    <!-- MORNING PREP COUNT DASHBOARD + TO-DO -->
+    <!-- MORNING PREP COUNT -->
     <section id="view-prep" class="view">
       <div class="prep-kpis">
         <div class="prep-kpi"><div class="num" id="kpiPrepTotal">0</div><div class="lbl">Total Items</div></div>
@@ -179,12 +170,7 @@
         <button class="btn btn-sm btn-outline" id="btnPrepCountMode" onclick="openPrepView('count')">Morning Yes/No Count</button>
         <span class="badge badge-loc" id="prepDayBadge">Today</span>
       </div>
-      <div class="card">
-        <table>
-          <thead><tr><th>Prep Item</th><th>Par</th><th>Recipe</th><th>Confirmation / Action</th></tr></thead>
-          <tbody id="prepBody"></tbody>
-        </table>
-      </div>
+      <div class="card"><table><thead><tr><th>Prep Item</th><th>Par</th><th>Recipe</th><th>Confirmation / Action</th></tr></thead><tbody id="prepBody"></tbody></table></div>
     </section>
 
     <!-- INVENTORY -->
@@ -206,14 +192,8 @@
         <div class="ops-tile" onclick="openOrdSub('needs')"><span class="tile-badge high" id="badge-ord-needs">0</span><div class="tile-icon">🛒</div><div class="tile-title">Needs to Order</div><div class="tile-sub">Grouped by Supplier</div></div>
         <div class="ops-tile" onclick="openOrdSub('way')"><span class="tile-badge low" id="badge-ord-way">0</span><div class="tile-icon">🚚</div><div class="tile-title">On the Way</div><div class="tile-sub">Mark Delivery Status</div></div>
       </div>
-      <div id="ordNeedsWrap" style="display:none;">
-        <div class="toolbar"><button class="btn btn-sm btn-outline" onclick="openOrderingHome()">← Ordering</button><span style="color:var(--muted);font-size:0.85rem;">Change supplier beside any item to temporarily move it for this order only.</span></div>
-        <div id="ordSupplierGroups"></div>
-      </div>
-      <div id="ordWayWrap" style="display:none;">
-        <div class="toolbar"><button class="btn btn-sm btn-outline" onclick="openOrderingHome()">← Ordering</button></div>
-        <div class="card"><table><thead><tr><th>Ordered</th><th>Supplier</th><th>Item</th><th>Qty</th><th>Mark Status</th></tr></thead><tbody id="ordWayBody"></tbody></table></div>
-      </div>
+      <div id="ordNeedsWrap" style="display:none;"><div class="toolbar"><button class="btn btn-sm btn-outline" onclick="openOrderingHome()">← Ordering</button><span style="color:var(--muted);font-size:0.85rem;">Change supplier beside any item to temporarily move it for this order only.</span></div><div id="ordSupplierGroups"></div></div>
+      <div id="ordWayWrap" style="display:none;"><div class="toolbar"><button class="btn btn-sm btn-outline" onclick="openOrderingHome()">← Ordering</button></div><div class="card"><table><thead><tr><th>Ordered</th><th>Supplier</th><th>Item</th><th>Qty</th><th>Mark Status</th></tr></thead><tbody id="ordWayBody"></tbody></table></div></div>
     </section>
 
     <!-- CHECKLISTS -->
@@ -223,30 +203,18 @@
         <div class="ops-tile" onclick="openChecklistType('Closing')"><div class="tile-icon">🌙</div><div class="tile-title">Closing Checklist</div><div class="tile-sub">FOH • BOH • Final Check</div></div>
       </div>
       <div id="clListWrap" style="display:none;">
-        <div class="toolbar">
-          <button class="btn btn-sm btn-outline" onclick="openChecklistsHome()">← Checklists</button>
-          <strong id="clTitle" style="color:var(--accent);font-size:1.1rem;"></strong>
-          <button class="btn btn-sm btn-success" onclick="submitChecklist()">Submit Checklist</button>
-          <span id="clStatus" style="color:var(--green);font-size:0.9rem;"></span>
-        </div>
+        <div class="toolbar"><button class="btn btn-sm btn-outline" onclick="openChecklistsHome()">← Checklists</button><strong id="clTitle" style="color:var(--accent);font-size:1.1rem;"></strong><button class="btn btn-sm btn-success" onclick="submitChecklist()">Submit Checklist</button><span id="clStatus" style="color:var(--green);font-size:0.9rem;"></span></div>
         <div class="card"><table><thead><tr><th>Task</th><th style="width:70px;">Done</th></tr></thead><tbody id="checklistsBody"></tbody></table></div>
       </div>
     </section>
 
     <!-- BATCH PREP -->
-    <section id="view-batch_prep" class="view">
-      <div class="toolbar"><input id="recSearch" placeholder="Search recipe..." oninput="renderRecipes()"></div>
-      <div class="card" id="recipeList"></div>
-    </section>
+    <section id="view-batch_prep" class="view"><div class="toolbar"><input id="recSearch" placeholder="Search recipe..." oninput="renderRecipes()"></div><div class="card" id="recipeList"></div></section>
 
     <!-- CREDITS -->
     <section id="view-credits" class="view">
       <div class="card">
-        <div class="toolbar">
-          <input id="crName" placeholder="Customer Name"><input id="crWhat" placeholder="Item / What">
-          <input id="crAmt" type="number" step="0.01" placeholder="$ Amount" style="width:110px;"><input id="crReason" placeholder="Reason">
-          <button class="btn" onclick="addCredit()">+ Add Credit</button>
-        </div>
+        <div class="toolbar"><input id="crName" placeholder="Customer Name"><input id="crWhat" placeholder="Item / What"><input id="crAmt" type="number" step="0.01" placeholder="$ Amount" style="width:110px;"><input id="crReason" placeholder="Reason"><button class="btn" onclick="addCredit()">+ Add Credit</button></div>
         <table><thead><tr><th>Code</th><th>Name</th><th>What</th><th>Amount</th><th>Reason</th><th>Status</th><th>Actions</th></tr></thead><tbody id="creditsBody"></tbody></table>
       </div>
     </section>
@@ -254,10 +222,10 @@
     <!-- BULLETINS -->
     <section id="view-bulletins" class="view"><div id="bulletinsList"></div></section>
 
-    <!-- SECRET OWNER PERSONAL RECIPES -->
+    <!-- OWNER PERSONAL RECIPES -->
     <section id="view-personal_recipes" class="view">
       <div class="card">
-        <h3 style="color:var(--accent);margin-bottom:10px;">Upload Personal Recipe (Owner Vault)</h3>
+        <h3 style="color:var(--accent);margin-bottom:10px;">Upload Personal Recipe (Also editable in Sheet)</h3>
         <div class="toolbar"><input id="prName" placeholder="Recipe Name" style="flex:1;"><input id="prCat" placeholder="Category" style="width:140px;"><input id="prYield" placeholder="Yield" style="width:120px;"></div>
         <textarea id="prIng" placeholder="Ingredients..." rows="3" style="width:100%;margin-bottom:8px;"></textarea>
         <textarea id="prSteps" placeholder="Steps..." rows="3" style="width:100%;margin-bottom:8px;"></textarea>
@@ -267,9 +235,22 @@
       <div id="personalRecipesList"></div>
     </section>
 
-    <!-- OWNER SETTINGS -->
+    <!-- OWNER SETTINGS (INCLUDES ITEM PRICING, FOOD COST, & INVENTORY MOVEMENT) -->
     <section id="view-settings" class="view">
       <div class="card"><h3 style="color:var(--accent);margin-bottom:10px;">Staff Tab &amp; Ordering Permissions</h3><div id="permAdminList"></div></div>
+
+      <div class="card">
+        <h3 style="color:var(--accent);margin-bottom:10px;">Item Pricing &amp; Food Cost (Item_Prices Sheet)</h3>
+        <div class="toolbar">
+          <input id="ipName" placeholder="Item Name">
+          <select id="ipUnit"><option>pc</option><option>kg</option><option>lb</option><option>pack</option><option>ml</option><option>litre</option></select>
+          <input id="ipQty" type="number" step="0.01" placeholder="Pack Qty" style="width:95px;">
+          <input id="ipPrice" type="number" step="0.01" placeholder="Pack Price ($)" style="width:120px;">
+          <button class="btn" onclick="saveItemPrice()">Save Price</button>
+        </div>
+        <table><thead><tr><th>Item</th><th>Unit</th><th>Pack Qty</th><th>Pack Price</th><th>Cost / Unit</th></tr></thead><tbody id="itemPricesBody"></tbody></table>
+      </div>
+
       <div class="card">
         <h3 style="color:var(--accent);margin-bottom:10px;">Add Inventory Item</h3>
         <div class="toolbar">
@@ -280,6 +261,7 @@
           <button class="btn" onclick="addInventoryItem()">+ Add Item</button>
         </div>
       </div>
+
       <div class="card">
         <h3 style="color:var(--accent);margin-bottom:10px;">Add Batch Prep Recipe</h3>
         <div class="toolbar"><input id="brName" placeholder="Recipe Name" style="flex:1;"><input id="brStation" placeholder="Station" style="width:140px;"><input id="brYield" placeholder="Yield" style="width:120px;"></div>
@@ -287,14 +269,18 @@
         <textarea id="brSteps" placeholder="Steps..." rows="2" style="width:100%;margin-bottom:8px;"></textarea>
         <button class="btn" onclick="saveBatchRecipe()">Save Recipe</button>
       </div>
+
       <div class="card">
         <h3 style="color:var(--accent);margin-bottom:10px;">Post Bulletin Announcement</h3>
         <div class="toolbar"><select id="bType"><option>Update</option><option>Recipe</option><option>Procedure</option><option>Policy</option><option>Reminder</option></select><input id="bTitle" placeholder="Title" style="flex:1;"><input id="bMsg" placeholder="Message..." style="flex:2;"><button class="btn" onclick="postBulletin()">Post</button></div>
       </div>
+
       <div class="card">
         <h3 style="color:var(--accent);margin-bottom:10px;">Add Supplier</h3>
         <div class="toolbar"><input id="sName" placeholder="Supplier"><input id="sContact" placeholder="Contact"><input id="sWa" placeholder="Phone / WhatsApp"><input id="sEmail" placeholder="Email"><input id="sDays" placeholder="Order days"><input id="sNotes" placeholder="Notes"><button class="btn" onclick="saveSupplier()">Save Supplier</button></div>
       </div>
+
+      <div class="card"><h3 style="color:var(--accent);margin-bottom:10px;">Inventory Movement Log (Owner Only)</h3><table><thead><tr><th>Time</th><th>Item</th><th>Old</th><th>New</th><th>Change</th><th>Reason</th><th>By</th></tr></thead><tbody id="invMoveBody"></tbody></table></div>
       <div class="card"><h3 style="color:var(--accent);margin-bottom:10px;">Prep Done Logs</h3><table><thead><tr><th>Time</th><th>Item</th><th>By</th><th>Action</th></tr></thead><tbody id="prepLogsBody"></tbody></table></div>
       <div class="card"><h3 style="color:var(--accent);margin-bottom:10px;">Checklist Logs</h3><table><thead><tr><th>Time</th><th>List</th><th>Staff</th><th>Done</th></tr></thead><tbody id="clLogsBody"></tbody></table></div>
       <div class="card"><h3 style="color:var(--accent);margin-bottom:10px;">Recent Login Activity</h3><table><thead><tr><th>Time</th><th>Staff</th><th>Status</th><th>Details</th></tr></thead><tbody id="loginLogsBody"></tbody></table></div>
@@ -309,8 +295,8 @@
     const ORDER_UNITS = ['Case','Box','Pack','Unit','Bag','Bottle','Container','Carton','Tub','Each','Other'];
 
     let AUTH = { user:'', pin:'', name:'', role:'', allowedTabs:[], isOwner:false, canOrder:false, lat:'', lng:'' };
-    let DATA = { prepList:[], inventory:[], suppliers:[], orders:[], checklists:[], credits:[], bulletins:[], acks:[], recipes:[], personalRecipes:[], staffAll:[], loginLogs:[], checklistLogs:[], prepLogs:[] };
-    let TEMP_SUPPLIER_OVERRIDES = {}; // Temporary per-order supplier switching (itemId -> supplier)
+    let DATA = { prepList:[], inventory:[], suppliers:[], orders:[], checklists:[], credits:[], bulletins:[], acks:[], recipes:[], personalRecipes:[], itemPrices:[], inventoryMovements:[], staffAll:[], loginLogs:[], checklistLogs:[], prepLogs:[] };
+    let TEMP_SUPPLIER_OVERRIDES = {};
     let PENDING_WA_ORDER = null;
     let BUSY_IDS = new Set();
     let SELECTED_GROUP = '', SELECTED_CL = '', PREP_MODE = 'todo', CURRENT_RECIPE = null, BATCH_SCALE = 1, wakeLock = null, autoLockTimer = null;
@@ -318,20 +304,12 @@
     function esc(s){ return String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
     function num(v){ const m=String(v??'').match(/-?\d+(?:\.\d+)?/); return m?parseFloat(m[0]):0; }
     function todayParCol(){ return ['Par Sun','Par Mon','Par Tue','Par Wed','Par Thu','Par Fri','Par Sat'][new Date().getDay()]; }
-    function setSync(t,c){ const e=document.getElementById('syncPill'); if(e){ e.textContent=t; e.style.color=c||'var(--muted)'; } }
     function switchView(name){ document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id==='view-'+name)); document.getElementById('btnBackHome').style.display=name==='overview'?'none':'inline-block'; }
 
-    function isLow24h(item){
-      const ls = item['Low Since'];
-      if(!ls) return false;
-      const t = Date.parse(ls);
-      return !isNaN(t) && (Date.now() - t) >= 24 * 60 * 60 * 1000;
-    }
-
+    function isLow24h(item){ const ls=item['Low Since']; if(!ls) return false; const t=Date.parse(ls); return !isNaN(t)&&(Date.now()-t)>=86400000; }
     function resetAutoLock(){ if(document.getElementById('loginOverlay').style.display==='none'&&!wakeLock){ clearTimeout(autoLockTimer); autoLockTimer=setTimeout(lockAppScreen,150000); } }
     ['click','touchstart','keydown'].forEach(ev=>document.addEventListener(ev,resetAutoLock,{passive:true}));
     function lockAppScreen(){ clearTimeout(autoLockTimer); closePrepCard(); AUTH={user:'',pin:'',name:'',role:'',allowedTabs:[],isOwner:false,canOrder:false,lat:'',lng:''}; document.getElementById('loginPin').value=''; document.querySelectorAll('.pin-dot').forEach(d=>d.classList.remove('filled')); document.getElementById('loginOverlay').style.display='flex'; }
-
     function getLocationCoords(){ return new Promise(r=>{ if(!navigator.geolocation) return r(null); navigator.geolocation.getCurrentPosition(p=>r({lat:p.coords.latitude,lng:p.coords.longitude}),()=>r(null),{enableHighAccuracy:true,timeout:7000,maximumAge:60000}); }); }
 
     async function doLogin(){
@@ -345,29 +323,24 @@
     }
 
     async function loadAllData(){
-      setSync('↻ Syncing...','var(--yellow)');
       try{
         const url=`${SHEET_API_URL}?user=${encodeURIComponent(AUTH.user)}&pin=${encodeURIComponent(AUTH.pin)}&lat=${encodeURIComponent(AUTH.lat||'')}&lng=${encodeURIComponent(AUTH.lng||'')}`;
         const j=await (await fetch(url)).json();
-        if(!j.ok){ setSync('● Locked','var(--red)'); return {ok:false,error:j.error||'Access Denied'}; }
+        if(!j.ok) return {ok:false,error:j.error||'Access Denied'};
         AUTH=Object.assign(AUTH,j.staff); DATA=j;
-        document.getElementById('staffBadge').textContent=`${AUTH.name} (${AUTH.role})`;
+        document.getElementById('staffBadge').textContent=AUTH.name; // Name only, no role title
         ALL_TABS.forEach(t=>{ const el=document.getElementById('tile-'+t); if(el) el.style.display=(AUTH.isOwner||AUTH.allowedTabs.includes(t)||(t==='ordering'&&AUTH.canOrder))?'block':'none'; });
         document.getElementById('tile-prep-todo').style.display=(AUTH.isOwner||AUTH.allowedTabs.includes('prep'))?'block':'none';
         document.getElementById('tile-settings').style.display=AUTH.isOwner?'block':'none';
         document.getElementById('tile-personal_recipes').style.display=AUTH.isOwner?'block':'none';
-        renderCredits(); renderBulletins(); renderRecipes(); renderPersonalRecipes(); renderAdminPerms(); renderLogs(); updateBadges();
-        setSync('● Live','var(--green)'); return {ok:true};
-      }catch(e){ setSync('● Offline','var(--accent)'); return {ok:false,error:'Connection error.'}; }
+        renderCredits(); renderBulletins(); renderRecipes(); renderPersonalRecipes(); renderAdminPerms(); renderItemPrices(); renderLogs(); updateBadges();
+        return {ok:true};
+      }catch(e){ return {ok:false,error:'Connection error.'}; }
     }
 
     function postBg(payload){
       payload.user=AUTH.user; payload.pin=AUTH.pin;
-      setSync('↻ Saving...','var(--yellow)');
-      return fetch(SHEET_API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)})
-        .then(r=>r.json())
-        .then(res=>{ setSync('● Live','var(--green)'); return res; })
-        .catch(()=>{ setSync('● Offline','var(--accent)'); });
+      return fetch(SHEET_API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)}).then(r=>r.json()).catch(()=>{});
     }
 
     function updateBadges(){
@@ -375,12 +348,10 @@
       const totalPrep=(DATA.prepList||[]).filter(p=>num(p[parCol])>0).length;
       const remPrep=(DATA.prepList||[]).filter(p=>num(p[parCol])>num(p['Left now'])).length;
       const donePrep=Math.max(0,totalPrep-remPrep);
-      const pct=totalPrep>0?Math.round((donePrep/totalPrep)*100):0;
-
       document.getElementById('kpiPrepTotal').textContent=totalPrep;
       document.getElementById('kpiPrepDone').textContent=donePrep;
       document.getElementById('kpiPrepRem').textContent=remPrep;
-      document.getElementById('prepProgressFill').style.width=pct+'%';
+      document.getElementById('prepProgressFill').style.width=(totalPrep>0?Math.round((donePrep/totalPrep)*100):0)+'%';
 
       const low=(DATA.inventory||[]).filter(i=>num(i['Par'])>0&&num(i['On hand'])<num(i['Par'])).length;
       const way=(DATA.orders||[]).filter(o=>o['Arrived qty']===''||o['Arrived qty']===null||o['Arrived qty']===undefined).length;
@@ -392,7 +363,7 @@
       setB('badge-inventory',low); setB('badge-ordering',low+way); setB('badge-ord-needs',low); setB('badge-ord-way',way); setB('badge-credits',openCr); setB('badge-bulletins',unread);
     }
 
-    // PREP LIST (OPTIMISTIC <100ms UPDATES + PAR CONFIRMATION)
+    // PREP LIST
     function findRecipe(prepRow){
       const rName=String(prepRow['Recipe Name']||prepRow['Prep item']||'').trim().toLowerCase();
       return (DATA.recipes||[]).find(r=>String(r['Recipe Name']||'').trim().toLowerCase()===rName)
@@ -409,41 +380,17 @@
       const rows=(DATA.prepList||[]).filter(p=>PREP_MODE==='count'||num(p[parCol])>num(p['Left now']));
       document.getElementById('prepBody').innerHTML=rows.map(p=>{
         const par=num(p[parCol]), left=num(p['Left now']), need=par>left, rec=findRecipe(p);
-        return `<tr>
-          <td><strong>${esc(p['Prep item'])}</strong></td>
-          <td><span class="badge ${need?'badge-need':'badge-ok'}">Par: ${par}</span></td>
-          <td>${rec?`<button class="btn btn-sm btn-outline" onclick="openPrepCard(${rec.id})">${esc(rec['Recipe Name'])}</button>`:'<span style="color:var(--muted);">—</span>'}</td>
-          <td style="white-space:nowrap;">
-            ${PREP_MODE==='todo'
-              ? `<button class="btn btn-sm btn-success" onclick="markPrepDoneFast(${p.id},${par},'${esc(p['Prep item']).replace(/'/g,"\\'")}')">Done</button>`
-              : `<button class="btn btn-sm ${!need?'btn-success':'btn-outline'}" onclick="setPrepStatusFast(${p.id},${par})">Yes</button> <button class="btn btn-sm ${need?'btn-danger':'btn-outline'}" onclick="setPrepStatusFast(${p.id},0)">No</button>`}
-          </td>
-        </tr>`;
+        return `<tr><td><strong>${esc(p['Prep item'])}</strong></td><td><span class="badge ${need?'badge-need':'badge-ok'}">Par: ${par}</span></td><td>${rec?`<button class="btn btn-sm btn-outline" onclick="openPrepCard(${rec.id})">${esc(rec['Recipe Name'])}</button>`:'<span style="color:var(--muted);">—</span>'}</td><td style="white-space:nowrap;">${PREP_MODE==='todo'?`<button class="btn btn-sm btn-success" onclick="markPrepDoneFast(${p.id},${par},'${esc(p['Prep item']).replace(/'/g,"\\'")}')">Done</button>`:`<button class="btn btn-sm ${!need?'btn-success':'btn-outline'}" onclick="setPrepStatusFast(${p.id},${par})">Yes</button> <button class="btn btn-sm ${need?'btn-danger':'btn-outline'}" onclick="setPrepStatusFast(${p.id},0)">No</button>`}</td></tr>`;
       }).join('')||`<tr><td colspan="4" style="color:var(--muted);padding:16px;">${PREP_MODE==='todo'?'All prep items are completed!':'No prep items found.'}</td></tr>`;
     }
-    function setPrepStatusFast(id,leftNow){
-      if(BUSY_IDS.has('p'+id)) return; BUSY_IDS.add('p'+id);
-      const t=(DATA.prepList||[]).find(p=>p.id===id); if(t) t['Left now']=leftNow;
-      renderPrepList(); updateBadges(); // Instant (<100ms) UI update
-      postBg({action:'updatePrepStatus',rowIndex:id,leftNow}).finally(()=>BUSY_IDS.delete('p'+id));
-    }
-    function markPrepDoneFast(id,par,itemName){
-      if(BUSY_IDS.has('p'+id)) return; BUSY_IDS.add('p'+id);
-      const t=(DATA.prepList||[]).find(p=>p.id===id); if(t) t['Left now']=par;
-      renderPrepList(); updateBadges(); // Instant (<100ms) UI update
-      postBg({action:'markPrepDone',rowIndex:id,par,itemName}).finally(()=>BUSY_IDS.delete('p'+id));
-    }
+    function setPrepStatusFast(id,leftNow){ if(BUSY_IDS.has('p'+id)) return; BUSY_IDS.add('p'+id); const t=(DATA.prepList||[]).find(p=>p.id===id); if(t) t['Left now']=leftNow; renderPrepList(); updateBadges(); postBg({action:'updatePrepStatus',rowIndex:id,leftNow}).finally(()=>BUSY_IDS.delete('p'+id)); }
+    function markPrepDoneFast(id,par,itemName){ if(BUSY_IDS.has('p'+id)) return; BUSY_IDS.add('p'+id); const t=(DATA.prepList||[]).find(p=>p.id===id); if(t) t['Left now']=par; renderPrepList(); updateBadges(); postBg({action:'markPrepDone',rowIndex:id,par,itemName}).finally(()=>BUSY_IDS.delete('p'+id)); }
 
-    // INVENTORY (WITH OUT-OF-STOCK & 24H LOW BLINKING)
+    // INVENTORY (WITH OWNER PAR EDIT)
     function openInventoryGroups(){
-      switchView('inventory');
-      document.getElementById('invGroupTiles').style.display='grid';
-      document.getElementById('invTableWrap').style.display='none';
+      switchView('inventory'); document.getElementById('invGroupTiles').style.display='grid'; document.getElementById('invTableWrap').style.display='none';
       const groups=[...new Set([...INV_GROUPS,...DATA.inventory.map(i=>i['Category']||i['Group']).filter(Boolean)])];
-      document.getElementById('invGroupTiles').innerHTML=groups.map(g=>{
-        const cnt=DATA.inventory.filter(i=>(i['Category']||i['Group']||'')===g).length;
-        return `<div class="ops-tile" onclick="openInventoryGroup('${esc(g)}')"><div class="tile-icon">📁</div><div class="tile-title">${esc(g)}</div><div class="tile-sub">${cnt} item(s)</div></div>`;
-      }).join('');
+      document.getElementById('invGroupTiles').innerHTML=groups.map(g=>{ const cnt=DATA.inventory.filter(i=>(i['Category']||i['Group']||'')===g).length; return `<div class="ops-tile" onclick="openInventoryGroup('${esc(g)}')"><div class="tile-icon">📁</div><div class="tile-title">${esc(g)}</div><div class="tile-sub">${cnt} item(s)</div></div>`; }).join('');
     }
     function openInventoryGroup(g){ SELECTED_GROUP=g; document.getElementById('invGroupTiles').style.display='none'; document.getElementById('invTableWrap').style.display='block'; document.getElementById('invGroupTitle').textContent=g; renderInventoryTable(); }
     function renderInventoryTable(){
@@ -452,38 +399,26 @@
       const rows=DATA.inventory.filter(i=>(i['Category']||i['Group']||'')===SELECTED_GROUP && (!q||String(i['Item name']||'').toLowerCase().includes(q)||String(i['Location']||'').toLowerCase().includes(q)));
       document.getElementById('inventoryBody').innerHTML=rows.map(i=>{
         const grp=i['Category']||i['Group']||'', loc=i['Location']||'', sup=i['Supplier']||'';
-        const oos=num(i['On hand'])===0 && num(i['Par'])>0;
-        const low24=num(i['On hand'])<num(i['Par']) && isLow24h(i);
-        const cls=oos?'blink-oos':(low24?'blink-low24':'');
+        const oos=num(i['On hand'])===0 && num(i['Par'])>0, low24=num(i['On hand'])<num(i['Par']) && isLow24h(i), cls=oos?'blink-oos':(low24?'blink-low24':'');
         return `<tr class="${cls}">
           <td><strong>${esc(i['Item name'])}</strong> ${oos?'<span class="badge badge-oos">OUT OF STOCK</span>':(low24?'<span class="badge badge-need">LOW 24H+</span>':'')}</td>
           <td>${AUTH.isOwner?`<select onchange="moveInvMeta(${i.id},{group:this.value})">${[...new Set([...INV_GROUPS,grp])].map(x=>`<option ${x===grp?'selected':''}>${esc(x)}</option>`).join('')}</select>`:esc(grp)}</td>
           <td>${AUTH.isOwner?`<select onchange="moveInvMeta(${i.id},{location:this.value})">${[...new Set([...INV_LOCS,loc])].map(x=>`<option ${x===loc?'selected':''}>${esc(x)}</option>`).join('')}</select>`:`<span class="badge badge-loc">${esc(loc||'—')}</span>`}</td>
           <td>${AUTH.isOwner?`<select onchange="moveInvMeta(${i.id},{supplier:this.value})">${[...new Set([...supOpts,sup])].map(x=>`<option ${x===sup?'selected':''}>${esc(x)}</option>`).join('')}</select>`:esc(sup||'—')}</td>
-          <td>${esc(i['Par'])}</td>
+          <td>${AUTH.isOwner?`<input type="number" step="0.1" value="${esc(i['Par'])}" style="width:68px;" onchange="moveInvMeta(${i.id},{par:this.value})">`:esc(i['Par'])}</td>
           <td style="white-space:nowrap;"><input type="number" step="0.1" value="${esc(i['On hand'])}" id="iq-${i.id}" style="width:68px;"> <button class="btn btn-sm btn-success" onclick="saveCountFast(${i.id})">Save</button> <button class="btn btn-sm btn-danger" onclick="markOutFast(${i.id})">0</button></td>
         </tr>`;
       }).join('')||'<tr><td colspan="6" style="color:var(--muted);">No items in this group.</td></tr>';
     }
-    function saveCountFast(id){
-      const qty=num(document.getElementById('iq-'+id).value);
-      const item=DATA.inventory.find(x=>x.id===id); if(item) item['On hand']=qty;
-      renderInventoryTable(); updateBadges();
-      postBg({action:'updateInventoryCount',rowIndex:id,qty});
-    }
-    function markOutFast(id){
-      const item=DATA.inventory.find(x=>x.id===id); if(item) item['On hand']=0;
-      renderInventoryTable(); updateBadges();
-      postBg({action:'updateInventoryCount',rowIndex:id,qty:0});
-    }
+    function saveCountFast(id){ const qty=num(document.getElementById('iq-'+id).value), item=DATA.inventory.find(x=>x.id===id); if(item) item['On hand']=qty; renderInventoryTable(); updateBadges(); postBg({action:'updateInventoryCount',rowIndex:id,qty}); }
+    function markOutFast(id){ const item=DATA.inventory.find(x=>x.id===id); if(item) item['On hand']=0; renderInventoryTable(); updateBadges(); postBg({action:'updateInventoryCount',rowIndex:id,qty:0}); }
     function moveInvMeta(id,patch){
       const item=DATA.inventory.find(x=>x.id===id);
-      if(item){ if(patch.group) item['Category']=patch.group; if(patch.location) item['Location']=patch.location; if(patch.supplier) item['Supplier']=patch.supplier; }
-      renderInventoryTable();
-      postBg(Object.assign({action:'updateInventoryMeta',rowIndex:id},patch));
+      if(item){ if(patch.group!==undefined) item['Category']=patch.group; if(patch.location!==undefined) item['Location']=patch.location; if(patch.supplier!==undefined) item['Supplier']=patch.supplier; if(patch.par!==undefined) item['Par']=num(patch.par); }
+      renderInventoryTable(); updateBadges(); postBg(Object.assign({action:'updateInventoryMeta',rowIndex:id},patch));
     }
 
-    // ORDERING: TEMP SUPPLIER SWITCH, ROUND-UP QTY, EDITABLE UNITS, WHATSAPP CONFIRMATION
+    // ORDERING
     function openOrderingHome(){ switchView('ordering'); document.getElementById('ordSubTiles').style.display='grid'; document.getElementById('ordNeedsWrap').style.display='none'; document.getElementById('ordWayWrap').style.display='none'; }
     function openOrdSub(w){ document.getElementById('ordSubTiles').style.display='none'; if(w==='needs'){ document.getElementById('ordNeedsWrap').style.display='block'; renderSupplierGroups(); } else { document.getElementById('ordWayWrap').style.display='block'; renderOnTheWay(); } }
     function tempSwitchSupplier(itemId,newSup){ TEMP_SUPPLIER_OVERRIDES[itemId]=newSup; renderSupplierGroups(); }
@@ -491,51 +426,18 @@
       const allSups=[...new Set([...DATA.suppliers.map(s=>s['Supplier']).filter(Boolean),...DATA.inventory.map(i=>i['Supplier']).filter(Boolean),'Unassigned'])];
       const low=DATA.inventory.filter(i=>num(i['Par'])>0&&num(i['On hand'])<num(i['Par']));
       const activeSups=[...new Set(low.map(i=>TEMP_SUPPLIER_OVERRIDES[i.id]||i['Supplier']||'Unassigned'))];
-
       document.getElementById('ordSupplierGroups').innerHTML=activeSups.map((sup,idx)=>{
-        const items=low.filter(i=>(TEMP_SUPPLIER_OVERRIDES[i.id]||i['Supplier']||'Unassigned')===sup);
-        const so=DATA.suppliers.find(s=>s['Supplier']===sup)||{};
-        return `<div class="card">
-          <div class="toolbar" style="justify-content:space-between;">
-            <div><strong style="font-size:1.1rem;color:var(--accent);">${esc(sup)}</strong> <span style="color:var(--muted);font-size:0.84rem;margin-left:8px;">${esc(so['Phone']||'No phone set')}</span></div>
-            <button class="btn btn-sm btn-success" onclick="startWaOrder('${esc(sup)}',${idx})">Send WhatsApp Order</button>
-          </div>
-          <table>
-            <thead><tr><th>Pick</th><th>Item</th><th>Order From</th><th>On Hand / Par</th><th>Qty (Rounded Up)</th><th>Unit</th><th>Pack Size</th></tr></thead>
-            <tbody id="supgrp-${idx}">
-              ${items.map(i=>{
-                const oos=num(i['On hand'])===0, low24=isLow24h(i), cls=oos?'blink-oos':(low24?'blink-low24':'');
-                const reqQty=Math.max(1,Math.ceil(num(i['Par'])-num(i['On hand'])));
-                return `<tr class="${cls}">
-                  <td><input type="checkbox" class="grp-cb" data-name="${esc(i['Item name'])}" checked></td>
-                  <td><strong>${esc(i['Item name'])}</strong> ${oos?'<span class="badge badge-oos">OOS</span>':''}</td>
-                  <td><select onchange="tempSwitchSupplier(${i.id},this.value)">${allSups.map(s=>`<option ${s===sup?'selected':''}>${esc(s)}</option>`).join('')}</select></td>
-                  <td><span class="badge ${oos?'badge-oos':'badge-need'}">${num(i['On hand'])} / ${num(i['Par'])}</span></td>
-                  <td><input type="number" class="grp-qty" value="${reqQty}" style="width:68px;"></td>
-                  <td><select class="grp-unit">${ORDER_UNITS.map(u=>`<option>${u}</option>`).join('')}</select></td>
-                  <td><input type="text" class="grp-pack" value="${esc(i['Pack size']||'')}" placeholder="e.g. 10 kg" style="width:95px;"></td>
-                </tr>`;
-              }).join('')}
-            </tbody>
-          </table>
-        </div>`;
+        const items=low.filter(i=>(TEMP_SUPPLIER_OVERRIDES[i.id]||i['Supplier']||'Unassigned')===sup), so=DATA.suppliers.find(s=>s['Supplier']===sup)||{};
+        return `<div class="card"><div class="toolbar" style="justify-content:space-between;"><div><strong style="font-size:1.1rem;color:var(--accent);">${esc(sup)}</strong> <span style="color:var(--muted);font-size:0.84rem;margin-left:8px;">${esc(so['Phone']||'No phone set')}</span></div><button class="btn btn-sm btn-success" onclick="startWaOrder('${esc(sup)}',${idx})">Send WhatsApp Order</button></div><table><thead><tr><th>Pick</th><th>Item</th><th>Order From</th><th>On Hand / Par</th><th>Qty (Rounded Up)</th><th>Unit</th><th>Pack Size</th></tr></thead><tbody id="supgrp-${idx}">${items.map(i=>{ const oos=num(i['On hand'])===0, low24=isLow24h(i), cls=oos?'blink-oos':(low24?'blink-low24':''), reqQty=Math.max(1,Math.ceil(num(i['Par'])-num(i['On hand']))); return `<tr class="${cls}"><td><input type="checkbox" class="grp-cb" data-name="${esc(i['Item name'])}" checked></td><td><strong>${esc(i['Item name'])}</strong> ${oos?'<span class="badge badge-oos">OOS</span>':''}</td><td><select onchange="tempSwitchSupplier(${i.id},this.value)">${allSups.map(s=>`<option ${s===sup?'selected':''}>${esc(s)}</option>`).join('')}</select></td><td><span class="badge ${oos?'badge-oos':'badge-need'}">${num(i['On hand'])} / ${num(i['Par'])}</span></td><td><input type="number" class="grp-qty" value="${reqQty}" style="width:68px;"></td><td><select class="grp-unit">${ORDER_UNITS.map(u=>`<option>${u}</option>`).join('')}</select></td><td><input type="text" class="grp-pack" value="${esc(i['Pack size']||'')}" placeholder="e.g. 10 kg" style="width:95px;"></td></tr>`; }).join('')}</tbody></table></div>`;
       }).join('')||'<div class="card" style="color:var(--muted);">All items are at or above par!</div>';
     }
     function startWaOrder(sup,idx){
-      const trs=Array.from(document.querySelectorAll('#supgrp-'+idx+' tr')).filter(tr=>tr.querySelector('.grp-cb:checked'));
-      if(!trs.length) return alert('Select at least one item.');
-      const eta=prompt('Confirm expected delivery date & time (e.g., Tomorrow 10:00 AM):','Tomorrow 10:00 AM');
-      if(eta===null) return;
-      const items=trs.map(tr=>({
-        name:tr.querySelector('.grp-cb').dataset.name,
-        qty:Math.ceil(num(tr.querySelector('.grp-qty').value)),
-        unit:tr.querySelector('.grp-unit').value,
-        packSize:tr.querySelector('.grp-pack').value.trim()
-      }));
+      const trs=Array.from(document.querySelectorAll('#supgrp-'+idx+' tr')).filter(tr=>tr.querySelector('.grp-cb:checked')); if(!trs.length) return alert('Select at least one item.');
+      const eta=prompt('Confirm expected delivery date & time (e.g., Tomorrow 10:00 AM):','Tomorrow 10:00 AM'); if(eta===null) return;
+      const items=trs.map(tr=>({name:tr.querySelector('.grp-cb').dataset.name,qty:Math.ceil(num(tr.querySelector('.grp-qty').value)),unit:tr.querySelector('.grp-unit').value,packSize:tr.querySelector('.grp-pack').value.trim()}));
       const phone=String((DATA.suppliers.find(s=>s['Supplier']===sup)||{})['Phone']||'').replace(/\D/g,'');
       const lines=items.map(x=>`• ${x.name} – ${x.qty} ${x.unit}${x.packSize?' ('+x.packSize+')':''}`).join('\n');
       const msg=`The Gully Bites – Order Request\n\nHello,\n\nWe would like to place the following order:\n\n${lines}\n\nExpected Delivery: ${eta}\n\nPlease confirm the order and expected delivery date.\n\nThank you!\nThe Gully Bites Team`;
-
       PENDING_WA_ORDER={supplier:sup,items,expectedDelivery:eta};
       document.getElementById('waModalInfo').textContent=`${sup} — ${items.length} item(s) • ETA: ${eta}`;
       document.getElementById('waModalOverlay').classList.add('open');
@@ -555,7 +457,7 @@
     }
     async function markOrd(id,status,qty){ const note=prompt(status+' note (optional):','')||''; await postBg({action:'updateOrderStatus',rowIndex:id,status,qty,note}); loadAllData().then(()=>openOrdSub('way')); }
 
-    // CHECKLISTS (FOH / BOH / FINAL CHECK + FULL-LINE STRIKE)
+    // CHECKLISTS
     function openChecklistsHome(){ switchView('checklists'); document.getElementById('clTiles').style.display='grid'; document.getElementById('clListWrap').style.display='none'; }
     function clRank(sec){ const s=String(sec||'').toLowerCase(); if(s.includes('front')||s.includes('foh')) return 1; if(s.includes('back')||s.includes('boh')||s.includes('kitchen')) return 2; if(s.includes('final')) return 3; return 4; }
     function clLabel(sec){ const r=clRank(sec); return r===1?'Front of the House':r===2?'Back of the House':r===3?'Final Check':(sec||'General'); }
@@ -574,7 +476,7 @@
       await postBg({action:'saveChecklistLog',listName:SELECTED_CL+' Checklist',done,total:rows.length,notDone});
     }
 
-    // BATCH PREP FULL-SCREEN CARD (AUTO-MARKS PREP DONE)
+    // BATCH PREP
     function renderRecipes(){ const q=(document.getElementById('recSearch').value||'').toLowerCase(); document.getElementById('recipeList').innerHTML=DATA.recipes.filter(r=>!q||String(r['Recipe Name']).toLowerCase().includes(q)).map(r=>`<div class="step-row" onclick="openPrepCard(${r.id})"><strong>${esc(r['Recipe Name'])}</strong><span style="color:var(--muted);margin-left:auto;">${esc(r['Station'])}</span></div>`).join(''); }
     async function openPrepCard(id){ CURRENT_RECIPE=DATA.recipes.find(x=>x.id===id); if(!CURRENT_RECIPE) return; BATCH_SCALE=1; document.getElementById('prepCardOverlay').classList.add('open'); if('wakeLock' in navigator){ try{wakeLock=await navigator.wakeLock.request('screen');}catch(e){} } renderPrepCardContent(); }
     function closePrepCard(){ document.getElementById('prepCardOverlay').classList.remove('open'); if(wakeLock){ try{wakeLock.release();}catch(e){} wakeLock=null; resetAutoLock(); } }
@@ -591,13 +493,30 @@
       postBg({action:'logBatchCompleted',recipeName:r['Recipe Name'],station:r['Station'],scale:BATCH_SCALE,scaledYield:r['Total Yield']});
     }
 
-    // CREDITS / BULLETINS / PERSONAL RECIPES / SETTINGS
-    function renderCredits(){ document.getElementById('creditsBody').innerHTML=DATA.credits.map(c=>{ const st=String(c['status']||'Open'), cls=st.toLowerCase()==='used'?'badge-ok':st.toLowerCase()==='cancelled'?'badge-oos':'badge-need'; return `<tr><td><strong>${esc(c['code'])}</strong></td><td>${esc(c['name'])}</td><td>${esc(c['what'])}</td><td>$${esc(c['amount'])}</td><td>${esc(c['reason'])}</td><td><span class="badge ${cls}">${esc(st)}</span></td><td style="white-space:nowrap;">${st==='Open'?`<button class="btn btn-sm btn-success" onclick="postBg({action:'updateCreditStatus',rowIndex:${c.id},status:'Used'}).then(loadAllData)">Redeem</button> <button class="btn btn-sm btn-danger" onclick="postBg({action:'updateCreditStatus',rowIndex:${c.id},status:'Cancelled'}).then(loadAllData)">Cancel</button>`:''} <button class="btn btn-sm btn-outline" onclick="editCreditPrompt(${c.id},'${esc(c['name'])}','${esc(c['what'])}','${esc(c['amount'])}','${esc(c['reason'])}')">Edit</button></td></tr>`; }).join(''); }
+    // CREDITS (WITH UNDO REDEEM BUTTON)
+    function renderCredits(){
+      document.getElementById('creditsBody').innerHTML=DATA.credits.map(c=>{
+        const st=String(c['status']||'Open');
+        const stLow=st.toLowerCase();
+        const cls=stLow==='used'?'badge-ok':stLow==='cancelled'?'badge-oos':'badge-need';
+        const btns=stLow==='open'
+          ? `<button class="btn btn-sm btn-success" onclick="postBg({action:'updateCreditStatus',rowIndex:${c.id},status:'Used'}).then(loadAllData)">Redeem</button> <button class="btn btn-sm btn-danger" onclick="postBg({action:'updateCreditStatus',rowIndex:${c.id},status:'Cancelled'}).then(loadAllData)">Cancel</button>`
+          : (stLow==='used' ? `<button class="btn btn-sm btn-outline" onclick="postBg({action:'updateCreditStatus',rowIndex:${c.id},status:'Open'}).then(loadAllData)">Undo</button>` : '');
+        return `<tr><td><strong>${esc(c['code'])}</strong></td><td>${esc(c['name'])}</td><td>${esc(c['what'])}</td><td>$${esc(c['amount'])}</td><td>${esc(c['reason'])}</td><td><span class="badge ${cls}">${esc(st)}</span></td><td style="white-space:nowrap;">${btns} <button class="btn btn-sm btn-outline" onclick="editCreditPrompt(${c.id},'${esc(c['name'])}','${esc(c['what'])}','${esc(c['amount'])}','${esc(c['reason'])}')">Edit</button></td></tr>`;
+      }).join('');
+    }
     async function addCredit(){ await postBg({action:'addCredit',name:crName.value,what:crWhat.value,amount:crAmt.value,reason:crReason.value}); loadAllData(); }
     async function editCreditPrompt(id,n,w,a,r){ const name=prompt('Name:',n); if(name===null) return; await postBg({action:'editCredit',rowIndex:id,name,what:prompt('What:',w)??w,amount:prompt('Amount:',a)??a,reason:prompt('Reason:',r)??r}); loadAllData(); }
+
+    // BULLETINS / PERSONAL RECIPES / ITEM PRICES / SETTINGS
     function renderBulletins(){ document.getElementById('bulletinsList').innerHTML=DATA.bulletins.filter(b=>String(b['Active']||'Yes').toLowerCase()!=='no').map(b=>{ const myAck=DATA.acks.find(a=>a['Bulletin ID']===b['ID']&&a['Staff Name']===AUTH.name); return `<div class="card"><h3>${esc(b['Title'])}</h3><p style="color:var(--muted);font-size:0.8rem;margin:4px 0 8px;">${esc(b['Created'])} — ${esc(b['Posted By'])}</p><p style="margin-bottom:10px;">${esc(b['Message'])}</p>${myAck?`<span class="badge badge-ok">Acknowledged (${esc(myAck['Initials'])})</span>`:`<input id="ini-${esc(b['ID'])}" placeholder="Initials" style="width:110px;"> <button class="btn btn-sm" onclick="postBg({action:'ackBulletin',bulletinId:'${esc(b['ID'])}',initials:document.getElementById('ini-${esc(b['ID'])}').value}).then(loadAllData)">Confirm Read</button>`}</div>`; }).join('')||'<div class="card" style="color:var(--muted);">No announcements.</div>'; }
     function renderPersonalRecipes(){ if(!AUTH.isOwner) return; document.getElementById('personalRecipesList').innerHTML=(DATA.personalRecipes||[]).map(r=>`<div class="card"><h3>${esc(r['Recipe Name'])}</h3><p style="color:var(--accent);font-size:0.84rem;">${esc(r['Category'])} • Yield: ${esc(r['Yield'])}</p><pre style="white-space:pre-wrap;font-family:inherit;margin:8px 0;">${esc(r['Ingredients'])}\n\n${esc(r['Steps'])}</pre><p style="color:var(--muted);font-size:0.8rem;">${esc(r['Notes'])}</p></div>`).join(''); }
     async function savePersonalRecipe(){ await postBg({action:'savePersonalRecipe',name:prName.value,category:prCat.value,yield:prYield.value,ingredients:prIng.value,steps:prSteps.value,notes:prNotes.value}); loadAllData(); }
+    function renderItemPrices(){
+      if(!AUTH.isOwner) return;
+      document.getElementById('itemPricesBody').innerHTML=(DATA.itemPrices||[]).map(p=>`<tr><td><strong>${esc(p['Item Name'])}</strong></td><td>${esc(p['Unit Type'])}</td><td>${esc(p['Pack Qty'])}</td><td>$${esc(p['Pack Price ($)'])}</td><td style="color:var(--green);font-weight:700;">$${esc(p['Cost Per Unit ($)'])} / ${esc(p['Unit Type'])}</td></tr>`).join('')||'<tr><td colspan="5" style="color:var(--muted);">No prices added yet.</td></tr>';
+    }
+    async function saveItemPrice(){ await postBg({action:'saveItemPrice',itemName:ipName.value,unitType:ipUnit.value,packQty:ipQty.value,packPrice:ipPrice.value}); loadAllData(); }
     function renderAdminPerms(){ if(!AUTH.isOwner) return; document.getElementById('permAdminList').innerHTML=DATA.staffAll.map(s=>`<div style="border-bottom:1px solid var(--border);padding:10px 0;"><strong>${esc(s.name)}</strong> (${esc(s.role)})<div class="perm-grid">${ALL_TABS.map(t=>`<label class="perm-chip"><input type="checkbox" class="p-${s.id}" value="${t}" ${s.role.toLowerCase()==='owner'||s.allowedTabs.includes(t)?'checked':''}> ${t.replace('_',' ')}</label>`).join('')}<label class="perm-chip" style="border:1px solid var(--accent);"><input type="checkbox" id="co-${s.id}" ${s.role.toLowerCase()==='owner'||s.canOrder?'checked':''}> Can Order</label> <button class="btn btn-sm btn-success" onclick="savePerms(${s.id})">Save</button></div></div>`).join(''); }
     async function savePerms(id){ await postBg({action:'updateStaffPermissions',rowIndex:id,allowedTabs:Array.from(document.querySelectorAll('.p-'+id+':checked')).map(c=>c.value),canOrder:document.getElementById('co-'+id).checked}); alert('Saved!'); }
     async function addInventoryItem(){ await postBg({action:'addInventoryItem',name:niName.value,category:niCat.value,location:niLoc.value,supplier:niSup.value,par:niPar.value,onHand:niOnHand.value}); alert('Item added!'); loadAllData(); }
@@ -606,6 +525,7 @@
     async function saveSupplier(){ await postBg({action:'saveSupplier',name:sName.value,contact:sContact.value,whatsapp:sWa.value,email:sEmail.value,orderDays:sDays.value,notes:sNotes.value}); loadAllData(); }
     function renderLogs(){
       if(!AUTH.isOwner) return;
+      document.getElementById('invMoveBody').innerHTML=(DATA.inventoryMovements||[]).map(m=>`<tr><td style="font-size:0.78rem;color:var(--muted);">${esc(m['Timestamp'])}</td><td><strong>${esc(m['Item Name'])}</strong></td><td>${esc(m['Old Qty'])}</td><td>${esc(m['New Qty'])}</td><td style="color:${Number(m['Change'])>=0?'var(--green)':'var(--red)'};font-weight:700;">${Number(m['Change'])>0?'+':''}${esc(m['Change'])}</td><td>${esc(m['Reason'])}</td><td>${esc(m['By'])}</td></tr>`).join('')||'<tr><td colspan="7" style="color:var(--muted);">No movements yet.</td></tr>';
       document.getElementById('prepLogsBody').innerHTML=(DATA.prepLogs||[]).map(l=>`<tr><td style="font-size:0.78rem;color:var(--muted);">${esc(l['Timestamp'])}</td><td><strong>${esc(l['Prep Item'])}</strong></td><td>${esc(l['Staff Name'])}</td><td>${esc(l['Action'])}</td></tr>`).join('');
       document.getElementById('clLogsBody').innerHTML=(DATA.checklistLogs||[]).map(l=>`<tr><td style="font-size:0.78rem;color:var(--muted);">${esc(l['Timestamp'])}</td><td>${esc(l['List Name'])}</td><td>${esc(l['Staff Name'])}</td><td>${esc(l['Done'])}/${esc(l['Total'])}</td></tr>`).join('');
       document.getElementById('loginLogsBody').innerHTML=(DATA.loginLogs||[]).map(l=>`<tr><td style="font-size:0.78rem;color:var(--muted);">${esc(l['Timestamp'])}</td><td><strong>${esc(l['Staff Name'])}</strong></td><td><span class="badge ${String(l['Status']).toLowerCase()==='success'?'badge-ok':'badge-oos'}">${esc(l['Status'])}</span></td><td style="font-size:0.78rem;">${esc(l['Details'])}</td></tr>`).join('');
