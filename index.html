@@ -493,15 +493,7 @@
       if(!raw) return '—';
       return unit && !raw.toLowerCase().includes(unit.toLowerCase()) ? `${raw} ${unit}` : raw;
     }
-    function getSuggestedBatch(p, status){
-      if(status === 'low') return 1; // Always 1 batch when Low (no half batches)
-      if(status === 'out'){
-        const parNum = Math.ceil(num(p[todayParCol()]));
-        return Math.max(1, parNum || 1);
-      }
-      return 0;
-    }
-
+    
         function updateBadges(){
       let outCnt=0, lowCnt=0, uncountedCnt=0, doneCnt=0, totalCnt=0;
       (DATA.prepList||[]).forEach(p=>{
@@ -605,7 +597,7 @@
                   </td>
                   <td style="text-align:right;white-space:nowrap;">
                     <div style="display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap;">
-                      ${rec && (st==='out' || st==='low') ? `<button class="btn btn-sm" onclick="openPrepCard(${rec.id}, ${sugBatch})">Open Recipe (${sugBatch}x)</button>` : ''}
+                      
                       <button class="btn btn-touch ${st==='out'?'btn-danger':'btn-outline'}" onclick="setPrepTriStatus(${p.id},'out')">Out</button>
                       <button class="btn btn-touch ${st==='low'?'':'btn-outline'}" style="${st==='low'?'background:var(--accent);':''}" onclick="setPrepTriStatus(${p.id},'low')">Low</button>
                       <button class="btn btn-touch ${st==='good'?'btn-success':'btn-outline'}" onclick="setPrepTriStatus(${p.id},'good')">${st==='good'?'✓ Done':'Done'}</button>
