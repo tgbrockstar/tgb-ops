@@ -555,17 +555,29 @@
       }
       return isNaN(numVal) ? s : formatKitchenQty(numVal * factor);
     }
+    function normalizeFractions(str) {
+  return String(str || '')
+    .replace(/½/g, ' 1/2').replace(/¼/g, ' 1/4').replace(/¾/g, ' 3/4')
+    .replace(/⅓/g, ' 1/3').replace(/⅔/g, ' 2/3').replace(/⅛/g, ' 1/8')
+    .replace(/\s+/g, ' ').trim();
+}
+
     function scaleIngredientLine(text, factor) {
-      if (!text || factor === 1) return String(text || '');
-      return String(text).replace(/(\d+\s+\d+\/\d+|\d+\/\d+|\d+(?:\.\d+)?)/g, match => multiplyQtyToken(match, factor));
-    }
-    function scaleStepLine(text, factor) {
-      if (!text || factor === 1) return String(text || '');
-      return String(text).replace(
-        /(\d+\s+\d+\/\d+|\d+\/\d+|\d+(?:\.\d+)?)\s*(kg|g|mg|lb|lbs|oz|l|ml|mL|cup|cups|tbsp|tsp|pcs|pc|piece|pieces|can|cans|pack|packs|bunch|clove|cloves|scoop|scoops|ladle|ladles|pinch|pinches|bag|bags|portion|portions)\b/gi,
-        (_, qty, unit) => multiplyQtyToken(qty, factor) + ' ' + unit
-      );
-    }
+  if (!text || factor === 1) return String(text || '');
+  return normalizeFractions(text).replace(
+    /(\d+\s+\d+\/\d+|\d+\/\d+|\d+(?:\.\d+)?)/g,
+    match => multiplyQtyToken(match, factor)
+  );
+}
+
+function scaleStepLine(text, factor) {
+  if (!text || factor === 1) return String(text || '');
+  return normalizeFractions(text).replace(
+    /(\d+\s+\d+\/\d+|\d+\/\d+|\d+(?:\.\d+)?)\s*(kg|g|mg|lb|lbs|oz|l|ml|mL|cup|cups|tbsp|tsp|pcs|pc|piece|pieces|can|cans|pack|packs|bunch|clove|cloves|scoop|scoops|ladle|ladles|pinch|pinches|bag|bags|portion|portions)\b/gi,
+    (_, qty, unit) => multiplyQtyToken(qty, factor) + ' ' + unit
+  );
+}
+
 
     // FULL-SCREEN PREP CARD WITH LIVE SCALING + OWNER EDIT BUTTON
     function renderPrepCardContent() {
