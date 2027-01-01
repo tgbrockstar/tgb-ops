@@ -140,13 +140,17 @@
   </div>
 
   <header>
-    <div>
-      <button id="btnBackHome" class="btn btn-sm btn-outline" style="display:none;margin-right:8px;" onclick="switchView('overview')">&#8592; Home</button>
-      <span class="brand-title">TGB OPS</span>
-      <span class="brand-sub" id="staffBadge"></span>
-    </div>
+  <div>
+    <button id="btnBackHome" class="btn btn-sm btn-outline" style="display:none;margin-right:8px;" onclick="switchView('overview')">&#8592; Home</button>
+    <span class="brand-title">TGB OPS</span>
+    <span class="brand-sub" id="staffBadge"></span>
+  </div>
+  <div style="display:flex;align-items:center;gap:8px;">
+    <button id="btnRefresh" class="btn btn-sm btn-outline" onclick="refreshAppData()">↻ Refresh</button>
     <button class="btn btn-sm btn-outline" onclick="lockAppScreen()">Lock</button>
-  </header>
+  </div>
+</header>
+
 
   <main>
     <!-- COMPACT 1-ROW HOME DASHBOARD -->
