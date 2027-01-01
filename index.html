@@ -551,21 +551,95 @@
       renderCredits(); updateBadges();
       postBg({action:'updateCreditStatus',rowIndex:id,status});
     }
-    function addCredit(){ postBg({action:'addCredit',name:crName.value,what:crWhat.value,amount:crAmt.value,reason:crReason.value}).then(loadAllData); }
-    function editCreditPrompt(id,n,w,a,r){ const name=prompt('Name:',n); if(name===null) return; postBg({action:'editCredit',rowIndex:id,name,what:prompt('What:',w)??w,amount:prompt('Amount:',a)??a,reason:prompt('Reason:',r)??r}).then(loadAllData); }
+    function addCredit() {
+  const name = crName.value.trim(), what = crWhat.value.trim(), amount = num(crAmt.value), reason = crReason.value.trim();
+  if (!name) return;
+  const tempId = 'tmp-' + Date.now();
+  DATA.credits.unshift({
+    id: tempId, code: 'TGB-...', name, what, amount, reason, status: 'Open'
+  });
+  crName.value = ''; crWhat.value = ''; crAmt.value = ''; crReason.value = '';
+  renderCredits(); updateBadges(); // Instant (<50ms)
+  postBg({ action: 'addCredit', name, what, amount, reason }).then(res => {
+    const c = DATA.credits.find(x => x.id === tempId);
+    if (c && res && res.code) c.code = res.code;
+    renderCredits();
+  });
+}
+    function editCreditPrompt(id, n, w, a, r) {
+  const name = prompt('Name:', n); if (name === null) return;
+  const what = prompt('What:', w) ?? w;
+  const amount = num(prompt('Amount:', a) ?? a);
+  const reason = prompt('Reason:', r) ?? r;
+  const c = DATA.credits.find(x => String(x.id) === String(id));
+  if (c) { c.name = name; c.what = what; c.amount = amount; c.reason = reason; }
+  renderCredits(); // Instant
+  postBg({ action: 'editCredit', rowIndex: id, name, what, amount, reason });
+}
+    // INSTANT BULLETIN ACKNOWLEDGE & POST
+function ackBulletinFast(bId) {
+  const inp = document.getElementById('ini-' + bId);
+  const ini = (inp ? inp.value : '').trim().toUpperCase();
+  if (!ini) return alert('Enter your initials.');
+  DATA.acks.push({ 'Bulletin ID': bId, 'Staff Name': AUTH.name, 'Initials': ini, 'Read At': 'Just now' });
+  renderBulletins(); updateBadges(); // Instant
+  postBg({ action: 'ackBulletin', bulletinId: bId, initials: ini });
+}
 
+function postBulletin() {
+  const type = bType.value, title = bTitle.value.trim(), message = bMsg.value.trim();
+  if (!title) return;
+  DATA.bulletins.unshift({ ID: 'B-' + Date.now(), Created: 'Just now', 'Posted By': AUTH.name, Type: type, Title: title, Message: message, Active: 'Yes' });
+  bTitle.value = ''; bMsg.value = '';
+  renderBulletins(); updateBadges(); // Instant
+  postBg({ action: 'postBulletin', type, title, message });
+}
     // BULLETINS / PERSONAL RECIPES / PRICES / SETTINGS
     function renderBulletins(){ document.getElementById('bulletinsList').innerHTML=DATA.bulletins.filter(b=>String(b['Active']||'Yes').toLowerCase()!=='no').map(b=>{ const myAck=DATA.acks.find(a=>a['Bulletin ID']===b['ID']&&a['Staff Name']===AUTH.name); return `<div class="card"><h3>${esc(b['Title'])}</h3><p style="color:var(--muted);font-size:0.8rem;margin:4px 0 8px;">${esc(b['Created'])} — ${esc(b['Posted By'])}</p><p style="margin-bottom:10px;">${esc(b['Message'])}</p>${myAck?`<span class="badge badge-ok">Acknowledged (${esc(myAck['Initials'])})</span>`:`<input id="ini-${esc(b['ID'])}" placeholder="Initials" style="width:110px;"> <button class="btn btn-sm" onclick="postBg({action:'ackBulletin',bulletinId:'${esc(b['ID'])}',initials:document.getElementById('ini-${esc(b['ID'])}').value}).then(loadAllData)">Confirm Read</button>`}</div>`; }).join('')||'<div class="card" style="color:var(--muted);">No announcements.</div>'; }
     function renderPersonalRecipes(){ if(!AUTH.isOwner) return; document.getElementById('personalRecipesList').innerHTML=(DATA.personalRecipes||[]).map(r=>`<div class="card"><h3>${esc(r['Recipe Name'])}</h3><p style="color:var(--accent);font-size:0.84rem;">${esc(r['Category'])} • Yield: ${esc(r['Yield'])}</p><pre style="white-space:pre-wrap;font-family:inherit;margin:8px 0;">${esc(r['Ingredients'])}\n\n${esc(r['Steps'])}</pre><p style="color:var(--muted);font-size:0.8rem;">${esc(r['Notes'])}</p></div>`).join(''); }
-    function savePersonalRecipe(){ postBg({action:'savePersonalRecipe',name:prName.value,category:prCat.value,yield:prYield.value,ingredients:prIng.value,steps:prSteps.value,notes:prNotes.value}).then(loadAllData); }
+    function savePersonalRecipe() {
+  const name = prName.value.trim(), category = prCat.value.trim(), yld = prYield.value.trim(), ingredients = prIng.value, steps = prSteps.value, notes = prNotes.value;
+  if (!name) return;
+  DATA.personalRecipes.unshift({ 'Recipe Name': name, 'Category': category, 'Yield': yld, 'Ingredients': ingredients, 'Steps': steps, 'Notes': notes });
+  prName.value = ''; prCat.value = ''; prYield.value = ''; prIng.value = ''; prSteps.value = ''; prNotes.value = '';
+  renderPersonalRecipes(); // Instant
+  postBg({ action: 'savePersonalRecipe', name, category, yield: yld, ingredients, steps, notes });
+}
     function renderItemPrices(){ if(!AUTH.isOwner) return; document.getElementById('itemPricesBody').innerHTML=(DATA.itemPrices||[]).map(p=>`<tr><td><strong>${esc(p['Item Name'])}</strong></td><td>${esc(p['Unit Type'])}</td><td>${esc(p['Pack Qty'])}</td><td>$${esc(p['Pack Price ($)'])}</td><td style="color:var(--green);font-weight:700;">$${esc(p['Cost Per Unit ($)'])} / ${esc(p['Unit Type'])}</td></tr>`).join('')||'<tr><td colspan="5" style="color:var(--muted);">No prices added yet.</td></tr>'; }
-    function saveItemPrice(){ postBg({action:'saveItemPrice',itemName:ipName.value,unitType:ipUnit.value,packQty:ipQty.value,packPrice:ipPrice.value}).then(loadAllData); }
+    function saveItemPrice() {
+  const itemName = ipName.value.trim(), unitType = ipUnit.value, packQty = Math.max(0.0001, num(ipQty.value) || 1), packPrice = num(ipPrice.value);
+  if (!itemName) return;
+  const cpu = Math.round((packPrice / packQty) * 10000) / 10000;
+  DATA.itemPrices.unshift({ 'Item Name': itemName, 'Unit Type': unitType, 'Pack Qty': packQty, 'Pack Price ($)': packPrice, 'Cost Per Unit ($)': cpu });
+  ipName.value = ''; ipQty.value = ''; ipPrice.value = '';
+  renderItemPrices(); // Instant
+  postBg({ action: 'saveItemPrice', itemName, unitType, packQty, packPrice });
+}
     function renderAdminPerms(){ if(!AUTH.isOwner) return; document.getElementById('permAdminList').innerHTML=DATA.staffAll.map(s=>`<div style="border-bottom:1px solid var(--border);padding:10px 0;"><strong>${esc(s.name)}</strong> (${esc(s.role)})<div class="perm-grid">${ALL_TABS.map(t=>`<label class="perm-chip"><input type="checkbox" class="p-${s.id}" value="${t}" ${s.role.toLowerCase()==='owner'||s.allowedTabs.includes(t)?'checked':''}> ${t.replace('_',' ')}</label>`).join('')}<label class="perm-chip" style="border:1px solid var(--accent);"><input type="checkbox" id="co-${s.id}" ${s.role.toLowerCase()==='owner'||s.canOrder?'checked':''}> Can Order</label> <button class="btn btn-sm btn-success" onclick="savePerms(${s.id})">Save</button></div></div>`).join(''); }
     function savePerms(id){ postBg({action:'updateStaffPermissions',rowIndex:id,allowedTabs:Array.from(document.querySelectorAll('.p-'+id+':checked')).map(c=>c.value),canOrder:document.getElementById('co-'+id).checked}); alert('Saved!'); }
-    function addInventoryItem(){ postBg({action:'addInventoryItem',name:niName.value,category:niCat.value,location:niLoc.value,supplier:niSup.value,par:niPar.value,onHand:niOnHand.value}).then(loadAllData); }
-    function saveBatchRecipe(){ postBg({action:'saveBatchRecipe',name:brName.value,station:brStation.value,yield:brYield.value,ingredients:brIng.value,steps:brSteps.value}).then(loadAllData); }
-    function postBulletin(){ postBg({action:'postBulletin',type:bType.value,title:bTitle.value,message:bMsg.value}).then(loadAllData); }
-    function saveSupplier(){ postBg({action:'saveSupplier',name:sName.value,contact:sContact.value,whatsapp:sWa.value,email:sEmail.value,orderDays:sDays.value,notes:sNotes.value}).then(loadAllData); }
+    function addInventoryItem() {
+  const name = niName.value.trim(), category = niCat.value, location = niLoc.value, supplier = niSup.value.trim(), par = num(niPar.value), onHand = num(niOnHand.value);
+  if (!name) return;
+  DATA.inventory.push({ id: 'tmp-' + Date.now(), 'Item name': name, 'Category': category, 'Location': location, 'Supplier': supplier, 'Par': par, 'On hand': onHand });
+  niName.value = ''; niPar.value = ''; niOnHand.value = '';
+  updateBadges(); // Instant
+  postBg({ action: 'addInventoryItem', name, category, location, supplier, par, onHand });
+}
+    function saveBatchRecipe() {
+  const name = brName.value.trim(), station = brStation.value.trim(), yld = brYield.value.trim(), ingredients = brIng.value, steps = brSteps.value;
+  if (!name) return;
+  DATA.recipes.push({ id: 'tmp-' + Date.now(), 'Recipe Name': name, 'Station': station, 'Total Yield': yld, 'Ingredients (Ordered by Steps)': ingredients, 'Steps': steps });
+  brName.value = ''; brStation.value = ''; brYield.value = ''; brIng.value = ''; brSteps.value = '';
+  renderRecipes(); // Instant
+  postBg({ action: 'saveBatchRecipe', name, station, yield: yld, ingredients, steps });
+}
+    function saveSupplier() {
+  const name = sName.value.trim(), contact = sContact.value.trim(), whatsapp = sWa.value.trim(), email = sEmail.value.trim(), orderDays = sDays.value.trim(), notes = sNotes.value.trim();
+  if (!name) return;
+  DATA.suppliers.push({ Supplier: name, Contact: contact, Phone: whatsapp, Email: email, 'Order days': orderDays, Notes: notes });
+  sName.value = ''; sContact.value = ''; sWa.value = ''; sEmail.value = ''; sDays.value = ''; sNotes.value = '';
+  postBg({ action: 'saveSupplier', name, contact, whatsapp, email, orderDays, notes });
+}
     function renderLogs(){
       if(!AUTH.isOwner) return;
       document.getElementById('invMoveBody').innerHTML=(DATA.inventoryMovements||[]).map(m=>`<tr><td style="font-size:0.78rem;color:var(--muted);">${esc(m['Timestamp'])}</td><td><strong>${esc(m['Item Name'])}</strong></td><td>${esc(m['Old Qty'])}</td><td>${esc(m['New Qty'])}</td><td style="color:${Number(m['Change'])>=0?'var(--green)':'var(--red)'};font-weight:700;">${Number(m['Change'])>0?'+':''}${esc(m['Change'])}</td><td>${esc(m['Reason'])}</td><td>${esc(m['By'])}</td></tr>`).join('')||'<tr><td colspan="7" style="color:var(--muted);">No movements yet.</td></tr>';
