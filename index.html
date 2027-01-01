@@ -452,18 +452,57 @@ async function refreshAppData() {
           <td>${AUTH.isOwner?`<select onchange="moveInvMeta(${i.id},{group:this.value})">${[...new Set([...INV_GROUPS,grp])].map(x=>`<option ${x===grp?'selected':''}>${esc(x)}</option>`).join('')}</select>`:esc(grp)}</td>
           <td>${AUTH.isOwner?`<select onchange="moveInvMeta(${i.id},{location:this.value})">${[...new Set([...INV_LOCS,loc])].map(x=>`<option ${x===loc?'selected':''}>${esc(x)}</option>`).join('')}</select>`:`<span class="badge badge-loc">${esc(loc||'—')}</span>`}</td>
           <td>${AUTH.isOwner?`<select onchange="moveInvMeta(${i.id},{supplier:this.value})">${[...new Set([...supOpts,sup])].map(x=>`<option ${x===sup?'selected':''}>${esc(x)}</option>`).join('')}</select>`:esc(sup||'—')}</td>
-          <td>${AUTH.isOwner?`<input type="number" step="0.1" value="${esc(i['Par'])}" style="width:65px;" onchange="moveInvMeta(${i.id},{par:this.value})">`:esc(i['Par'])}</td>
+          <td>${AUTH.isOwner ? `<input type="text" value="${esc(i['Par'])}" placeholder="e.g. 1 bag" style="width:95px;" onchange="moveInvMeta(${i.id},{par:this.value})">` : esc(i['Par'])}</td>
           <td style="white-space:nowrap;"><input type="number" step="0.1" value="${esc(i['On hand'])}" id="iq-${i.id}" style="width:64px;"> <button class="btn btn-sm btn-success" onclick="saveCountFast(${i.id})">Save</button> <button class="btn btn-sm btn-danger" onclick="markOutFast(${i.id})">0</button></td>
         </tr>`;
       }).join('')||'<tr><td colspan="6" style="color:var(--muted);">No items in this group.</td></tr>';
     }
     function saveCountFast(id){ const qty=num(document.getElementById('iq-'+id).value), item=DATA.inventory.find(x=>x.id===id); if(item) item['On hand']=qty; renderInventoryTable(); updateBadges(); postBg({action:'updateInventoryCount',rowIndex:id,qty}); }
     function markOutFast(id){ const item=DATA.inventory.find(x=>x.id===id); if(item) item['On hand']=0; renderInventoryTable(); updateBadges(); postBg({action:'updateInventoryCount',rowIndex:id,qty:0}); }
-    function moveInvMeta(id,patch){
-      const item=DATA.inventory.find(x=>x.id===id);
-      if(item){ if(patch.group!==undefined) item['Category']=patch.group; if(patch.location!==undefined) item['Location']=patch.location; if(patch.supplier!==undefined) item['Supplier']=patch.supplier; if(patch.par!==undefined) item['Par']=num(patch.par); }
-      renderInventoryTable(); updateBadges(); postBg(Object.assign({action:'updateInventoryMeta',rowIndex:id},patch));
-    }
+    function moveInvMeta(id, patch) {
+  const item = DATA.inventory.find(x => x.id === id);
+  if (item) {
+    if (patch.group !== undefined) item['Category'] = patch.group;
+    if (patch.location !== undefined) item['Location'] = patch.location;
+    if (patch.supplier !== undefined) item['Supplier'] = patch.supplier;
+    if (patch.par !== undefined) item['Par'] = String(patch.par).trim();
+  }
+  renderInventoryTable();
+  updateBadges();
+  postBg(Object.assign({ action: 'updateInventoryMeta', rowIndex: id }, patch));
+}
+
+    function parseParNumber(v) {
+  const s = String(v ?? '').toLowerCase().trim();
+  if (!s) return 0;
+
+  // Mixed numbers like "1 1/2 bag"
+  const mixed = s.match(/(\d+)\s+(\d+)\/(\d+)/);
+  if (mixed) return parseFloat(mixed[1]) + (parseFloat(mixed[2]) / parseFloat(mixed[3]));
+
+  // Fractions like "1/2 bottle" or "3/4 case"
+  const frac = s.match(/(\d+)\/(\d+)/);
+  if (frac) return parseFloat(frac[1]) / parseFloat(frac[2]);
+
+  // Decimals / numbers like ".75 case", "0.5 box", "2 bags"
+  const dec = s.match(/-?\d*\.?\d+/);
+  if (dec && dec[0] !== '' && dec[0] !== '.') return parseFloat(dec[0]);
+
+  // Word-based quantities
+  if (s.includes('three quarter') || s.includes('three-quarter')) return 0.75;
+  if (s.includes('half')) return 0.5;
+  if (s.includes('quarter')) return 0.25;
+  if (s.includes('two')) return 2;
+  if (s.includes('three')) return 3;
+  if (s.includes('one') || s.includes('full') || s.includes('single') || /^a\s+/.test(s)) return 1;
+
+  return 0;
+}
+
+function num(v) {
+  return parseParNumber(v);
+}
+
 
     // ALL-IN-ONE ORDERING
     function openOrderingAllInOne(){ switchView('ordering'); renderSupplierGroups(); renderOnTheWay(); }
