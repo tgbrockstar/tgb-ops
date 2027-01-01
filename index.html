@@ -23,7 +23,7 @@
 
     .btn { background:var(--accent); color:#fff; border:none; border-radius:9px; padding:10px 14px; font-size:0.9rem; font-weight:700; cursor:pointer; touch-action:manipulation; }
     .btn:hover { background:var(--accent-hover); }
-    .btn-sm { padding:6px 10px; font-size:0.8rem; border-radius:7px; }
+    .btn-sm { ding:6px 10px; font-size:0.8rem; border-radius:7px; }
     .btn-success { background:var(--green); color:#071a0c; }
     .btn-danger { background:var(--red); color:#fff; }
     .btn-outline { background:transparent; border:1px solid var(--border); color:#fff; }
@@ -317,6 +317,23 @@
       if(res.ok){ document.getElementById('loginOverlay').style.display='none'; document.getElementById('loginErr').textContent=''; resetAutoLock(); switchView('overview'); }
       else{ document.getElementById('loginErr').textContent=res.error||'Access Denied'; document.getElementById('loginPin').value=''; document.querySelectorAll('.pin-dot').forEach(d=>d.classList.remove('filled')); }
     }
+function tapPinDigit(d) {
+  const p = document.getElementById('loginPin');
+  if (!p || p.value.length >= 4) return;
+  p.value += String(d);
+  document.querySelectorAll('.pin-dot').forEach((dot, i) => dot.classList.toggle('filled', i < p.value.length));
+  if (p.value.length === 4) setTimeout(doLogin, 120);
+}
+function clearPin() {
+  const p = document.getElementById('loginPin');
+  if (p) p.value = '';
+  document.querySelectorAll('.pin-dot').forEach(dot => dot.classList.remove('filled'));
+}
+function backPin() {
+  const p = document.getElementById('loginPin');
+  if (p) p.value = p.value.slice(0, -1);
+  document.querySelectorAll('.pin-dot').forEach((dot, i) => dot.classList.toggle('filled', i < p.value.length));
+}
 
     async function loadAllData(){
       try{
