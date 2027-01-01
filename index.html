@@ -528,54 +528,97 @@
     async function openPrepCard(id){ CURRENT_RECIPE=DATA.recipes.find(x=>x.id===id); if(!CURRENT_RECIPE) return; BATCH_SCALE=1; document.getElementById('prepCardOverlay').classList.add('open'); if('wakeLock' in navigator){ try{wakeLock=await navigator.wakeLock.request('screen');}catch(e){} } renderPrepCardContent(); }
     function closePrepCard(){ document.getElementById('prepCardOverlay').classList.remove('open'); if(wakeLock){ try{wakeLock.release();}catch(e){} wakeLock=null; resetAutoLock(); } }
 
-    // KITCHEN-FRIENDLY BATCH SCALING
-    function formatKitchenQty(val) {
-      const whole = Math.floor(val + 1e-6);
-      const rem = val - whole;
-      if (rem < 0.03) return String(whole);
-      if (rem > 0.97) return String(whole + 1);
-      const fracs = [[0.25, '1/4'], [0.333, '1/3'], [0.5, '1/2'], [0.667, '2/3'], [0.75, '3/4']];
-      for (const [dec, label] of fracs) {
-        if (Math.abs(rem - dec) < 0.04) return whole > 0 ? `${whole} ${label}` : label;
-      }
-      return String(+(val.toFixed(2)));
-    }
-    function multiplyQtyToken(raw, factor) {
-      const s = String(raw).trim();
-      let numVal = 0;
-      if (s.includes(' ') && s.includes('/')) {
-        const [w, f] = s.split(/\s+/);
-        const [n, d] = f.split('/');
-        numVal = parseFloat(w) + (parseFloat(n) / parseFloat(d));
-      } else if (s.includes('/')) {
-        const [n, d] = s.split('/');
-        numVal = parseFloat(n) / parseFloat(d);
-      } else {
-        numVal = parseFloat(s);
-      }
-      return isNaN(numVal) ? s : formatKitchenQty(numVal * factor);
-    }
-    function normalizeFractions(str) {
+   // KITCHEN-FRIENDLY BATCH SCALING + AUTO UNIT PROMOTION
+function normalizeFractions(str) {
   return String(str || '')
     .replace(/½/g, ' 1/2').replace(/¼/g, ' 1/4').replace(/¾/g, ' 3/4')
     .replace(/⅓/g, ' 1/3').replace(/⅔/g, ' 2/3').replace(/⅛/g, ' 1/8')
     .replace(/\s+/g, ' ').trim();
 }
 
-    function scaleIngredientLine(text, factor) {
+function parseQtyValue(raw) {
+  const s = String(raw).trim();
+  if (s.includes(' ') && s.includes('/')) {
+    const [w, f] = s.split(/\s+/);
+    const [n, d] = f.split('/');
+    return parseFloat(w) + (parseFloat(n) / parseFloat(d));
+  }
+  if (s.includes('/')) {
+    const [n, d] = s.split('/');
+    return parseFloat(n) / parseFloat(d);
+  }
+  return parseFloat(s);
+}
+
+function formatKitchenQty(val) {
+  const whole = Math.floor(val + 1e-6);
+  const rem = val - whole;
+  if (rem < 0.03) return String(whole);
+  if (rem > 0.97) return String(whole + 1);
+  const fracs = [[0.25, '1/4'], [0.333, '1/3'], [0.5, '1/2'], [0.667, '2/3'], [0.75, '3/4']];
+  for (const [dec, label] of fracs) {
+    if (Math.abs(rem - dec) < 0.04) return whole > 0 ? `${whole} ${label}` : label;
+  }
+  return String(+(val.toFixed(2)));
+}
+
+function formatQtyWithUnitPromotion(scaledVal, unit) {
+  const u = String(unit || '').toLowerCase();
+
+  // Grams -> kg (at 1000 g or more)
+  if ((u === 'g' || u === 'gm' || u === 'gms' || u === 'gram' || u === 'grams') && scaledVal >= 1000) {
+    return `${+(scaledVal / 1000).toFixed(2)} kg`;
+  }
+  // Millilitres -> litre (at 1000 ml or more)
+  if ((u === 'ml' || u === 'mls') && scaledVal >= 1000) {
+    const L = +(scaledVal / 1000).toFixed(2);
+    return `${L} ${L === 1 ? 'litre' : 'litres'}`;
+  }
+  // Ounces -> lb (at 16 oz or more)
+  if ((u === 'oz' || u === 'ounce' || u === 'ounces') && scaledVal >= 16) {
+    const lb = +(scaledVal / 16).toFixed(2);
+    return `${lb} ${lb === 1 ? 'lb' : 'lbs'}`;
+  }
+  // Teaspoons -> tbsp (at 3 tsp or more)
+  if (u === 'tsp' && scaledVal >= 3) {
+    return `${formatKitchenQty(scaledVal / 3)} tbsp`;
+  }
+  // Pluralize litre cleanly if already in litres
+  if (u === 'l' || u === 'litre' || u === 'litres' || u === 'liter' || u === 'liters') {
+    const L = +(scaledVal.toFixed(2));
+    return `${L} ${L === 1 ? 'litre' : 'litres'}`;
+  }
+  // Default: keep original unit with clean fraction/decimal
+  return `${formatKitchenQty(scaledVal)} ${unit}`;
+}
+
+function scaleUnitMatches(text, factor) {
   if (!text || factor === 1) return String(text || '');
   return normalizeFractions(text).replace(
-    /(\d+\s+\d+\/\d+|\d+\/\d+|\d+(?:\.\d+)?)/g,
-    match => multiplyQtyToken(match, factor)
+    /(\d+\s+\d+\/\d+|\d+\/\d+|\d+(?:\.\d+)?)\s*(kg|g|gm|gms|gram|grams|mg|lb|lbs|oz|ounce|ounces|l|ml|mls|litre|litres|liter|liters|cup|cups|tbsp|tsp|pcs|pc|piece|pieces|can|cans|pack|packs|bunch|clove|cloves|scoop|scoops|ladle|ladles|pinch|pinches|bag|bags|portion|portions)\b/gi,
+    (full, qty, unit) => {
+      const val = parseQtyValue(qty);
+      if (isNaN(val)) return full;
+      return formatQtyWithUnitPromotion(val * factor, unit);
+    }
   );
 }
 
-function scaleStepLine(text, factor) {
+function scaleIngredientLine(text, factor) {
   if (!text || factor === 1) return String(text || '');
-  return normalizeFractions(text).replace(
-    /(\d+\s+\d+\/\d+|\d+\/\d+|\d+(?:\.\d+)?)\s*(kg|g|mg|lb|lbs|oz|l|ml|mL|cup|cups|tbsp|tsp|pcs|pc|piece|pieces|can|cans|pack|packs|bunch|clove|cloves|scoop|scoops|ladle|ladles|pinch|pinches|bag|bags|portion|portions)\b/gi,
-    (_, qty, unit) => multiplyQtyToken(qty, factor) + ' ' + unit
-  );
+  const norm = normalizeFractions(text);
+  const unitRegex = /(\d+\s+\d+\/\d+|\d+\/\d+|\d+(?:\.\d+)?)\s*(kg|g|gm|gms|gram|grams|mg|lb|lbs|oz|ounce|ounces|l|ml|mls|litre|litres|liter|liters|cup|cups|tbsp|tsp|pcs|pc|piece|pieces|can|cans|pack|packs|bunch|clove|cloves|scoop|scoops|ladle|ladles|pinch|pinches|bag|bags|portion|portions)\b/gi;
+  if (unitRegex.test(norm)) {
+    return scaleUnitMatches(norm, factor);
+  }
+  return norm.replace(/(\d+\s+\d+\/\d+|\d+\/\d+|\d+(?:\.\d+)?)/g, match => {
+    const val = parseQtyValue(match);
+    return isNaN(val) ? match : formatKitchenQty(val * factor);
+  });
+}
+
+function scaleStepLine(text, factor) {
+  return scaleUnitMatches(text, factor);
 }
 
 
