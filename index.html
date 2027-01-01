@@ -476,18 +476,16 @@
     }
 
     // === SMART MORNING PREP STATUS & BATCH LOGIC ===
-    function getPrepStatus(p){
-      const parCol = todayParCol();
-      const parVal = num(p[parCol]);
-      const rawLeft = p['Left now'];
-      const leftVal = num(rawLeft);
+        function getPrepStatus(p){
+      const parCol = todayParCol(), parVal = num(p[parCol]), rawLeft = p['Left now'], leftVal = num(rawLeft);
       if(p._localStatus) return p._localStatus;
       if(parVal <= 0) return 'good';
-      if(rawLeft === '' || rawLeft === null || rawLeft === undefined) return 'low';
+      if(rawLeft === '' || rawLeft === null || rawLeft === undefined) return 'uncounted';
       if(leftVal <= 0) return 'out';
       if(leftVal < parVal) return 'low';
       return 'good';
     }
+
     function getParDisplay(p){
       const parCol = todayParCol();
       const raw = String(p[parCol] ?? '').trim();
@@ -504,17 +502,18 @@
       return 0;
     }
 
-    function updateBadges(){
-      let outCnt=0, lowCnt=0, doneCnt=0, totalCnt=0;
+        function updateBadges(){
+      let outCnt=0, lowCnt=0, uncountedCnt=0, doneCnt=0, totalCnt=0;
       (DATA.prepList||[]).forEach(p=>{
         if(num(p[todayParCol()]) <= 0 && !p._localStatus) return;
         totalCnt++;
         const st = getPrepStatus(p);
         if(st==='out') outCnt++;
         else if(st==='low') lowCnt++;
+        else if(st==='uncounted') uncountedCnt++;
         else doneCnt++;
       });
-      const remPrep = outCnt + lowCnt;
+      const remPrep = outCnt + lowCnt + uncountedCnt;
       document.getElementById('kpiPrepOut').textContent=outCnt;
       document.getElementById('kpiPrepLow').textContent=lowCnt;
       document.getElementById('kpiPrepDone').textContent=doneCnt;
@@ -527,9 +526,11 @@
       const unread=(DATA.bulletins||[]).filter(b=>String(b['Active']||'Yes').toLowerCase()!=='no'&&!DATA.acks.some(a=>a['Bulletin ID']===b['ID']&&a['Staff Name']===AUTH.name)).length;
 
       const setB=(id,n)=>{ const el=document.getElementById(id); if(el){ el.textContent=n; el.classList.toggle('show',n>0);} };
-      setB('badge-prep-todo',remPrep); document.getElementById('sub-prep-todo').textContent=remPrep>0?`${outCnt} out • ${lowCnt} low`:'All done';
+      setB('badge-prep-todo',remPrep);
+      document.getElementById('sub-prep-todo').textContent = remPrep>0 ? `${outCnt} out • ${lowCnt} low • ${uncountedCnt} left` : 'All done';
       setB('badge-inventory',lowInv); setB('badge-ordering',lowInv+way); setB('badge-credits',openCr); setB('badge-bulletins',unread);
     }
+
 
     function findRecipe(prepRow){
       const rName=String(prepRow['Recipe Name']||prepRow['Prep item']||'').trim().toLowerCase();
@@ -550,28 +551,25 @@
       renderPrepList();
     }
 
-    function renderPrepList(){
-      const parCol = todayParCol();
-      document.getElementById('prepDayBadge').textContent = 'Today: ' + parCol;
+        function renderPrepList(){
+      document.getElementById('prepDayBadge').textContent = 'Today: ' + todayParCol();
       document.getElementById('prepLastStamp').textContent = LAST_PREP_UPDATE.by
         ? `Last updated by ${LAST_PREP_UPDATE.by} at ${LAST_PREP_UPDATE.time}`
-        : 'Tap Out, Low, or Good to update status instantly.';
+        : 'Tap Out, Low, or Done to count each item.';
 
       const filtered = (DATA.prepList||[]).filter(p=>{
         const st = getPrepStatus(p);
-        return PREP_MODE==='all' ? true : (st==='out' || st==='low');
+        return PREP_MODE==='all' ? true : (st==='out' || st==='low' || st==='uncounted');
       });
-
-      // Sort priority: OUT (On the Fly) first -> LOW -> DONE/GOOD at bottom
-      const rank = { out: 1, low: 2, good: 3 };
+      const rank = { out: 1, low: 2, uncounted: 3, good: 4 };
       const sections = [...new Set(filtered.map(p => String(p['Section'] || p['Category'] || 'General').trim()))];
 
       document.getElementById('prepSectionsWrap').innerHTML = sections.map(sec => {
-        const items = filtered
-          .filter(p => String(p['Section'] || p['Category'] || 'General').trim() === sec)
+        const items = filtered.filter(p => String(p['Section'] || p['Category'] || 'General').trim() === sec)
           .sort((a,b) => rank[getPrepStatus(a)] - rank[getPrepStatus(b)]);
         const outCount = items.filter(x => getPrepStatus(x)==='out').length;
         const lowCount = items.filter(x => getPrepStatus(x)==='low').length;
+        const unCount = items.filter(x => getPrepStatus(x)==='uncounted').length;
         const collapsed = Boolean(COLLAPSED_SECTIONS[sec]);
 
         return `
@@ -580,48 +578,48 @@
             <span style="font-size:0.78rem;color:var(--muted);">
               ${outCount>0 ? `<span class="badge badge-oos">${outCount} Out</span> ` : ''}
               ${lowCount>0 ? `<span class="badge badge-need">${lowCount} Low</span> ` : ''}
+              ${unCount>0 ? `<span class="badge badge-loc">${unCount} Uncounted</span> ` : ''}
               ${items.length} item(s)
             </span>
           </div>
           ${collapsed ? '' : `
           <div class="card" style="padding:8px 10px;">
-            <table>
-              <tbody>
-                ${items.map(p => {
-                  const st = getPrepStatus(p);
-                  const rowCls = st==='out' ? 'row-out' : (st==='low' ? 'row-low' : 'row-done');
-                  const parDisp = getParDisplay(p);
-                  const sugBatch = getSuggestedBatch(p, st);
-                  const rec = findRecipe(p);
-                  const doneTime = p._doneTime ? `<div style="font-size:0.75rem;color:var(--green);margin-top:3px;">✓ Done ${esc(p._doneTime)}${p._doneBy ? ' by '+esc(p._doneBy) : ''}</div>` : '';
-                  const sugBadge = (st==='out' || st==='low')
-                    ? `<span class="badge ${st==='out'?'badge-oos':'badge-need'}">${st==='out'?'OUT • On the Fly':'LOW'} — Make ${sugBatch} batch${sugBatch>1?'es':''}</span>`
-                    : `<span class="badge badge-ok">GOOD</span>`;
-
-                  return `<tr class="${rowCls}">
-                    <td>
-                      <strong style="font-size:1rem;">${esc(p['Prep item'])}</strong>
-                      <div style="font-size:0.8rem;color:var(--muted);margin-top:3px;">Par: <strong>${esc(parDisp)}</strong></div>
-                      <div style="margin-top:5px;">${sugBadge}</div>
-                      ${doneTime}
-                    </td>
-                    <td style="text-align:right;white-space:nowrap;">
-                      <div style="display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap;">
-                        ${rec && (st==='out' || st==='low') ? `<button class="btn btn-sm" onclick="openPrepCard(${rec.id}, ${sugBatch})">Open Recipe (${sugBatch}x)</button>` : ''}
-                        <button class="btn btn-touch ${st==='out'?'btn-danger':'btn-outline'}" onclick="setPrepTriStatus(${p.id},'out')">Out</button>
-                        <button class="btn btn-touch ${st==='low'?'':'btn-outline'}" style="${st==='low'?'background:var(--accent);':''}" onclick="setPrepTriStatus(${p.id},'low')">Low</button>
-                        <button class="btn btn-touch ${st==='good'?'btn-success':'btn-outline'}" onclick="setPrepTriStatus(${p.id},'good')">${st==='good'?'✓ Done':'Done'}</button>
-                        ${st==='good' ? `<button class="btn btn-sm btn-outline" onclick="setPrepTriStatus(${p.id},'${p._prevStatus||'low'}')">Undo</button>` : ''}
-                      </div>
-                    </td>
-                  </tr>`;
-                }).join('')}
-              </tbody>
-            </table>
+            <table><tbody>
+              ${items.map(p => {
+                const st = getPrepStatus(p);
+                const rowCls = st==='out' ? 'row-out' : (st==='low' ? 'row-low' : (st==='good' ? 'row-done' : ''));
+                const parDisp = getParDisplay(p), sugBatch = getSuggestedBatch(p, st), rec = findRecipe(p);
+                const doneTime = p._doneTime ? `<div style="font-size:0.75rem;color:var(--green);margin-top:3px;">✓ Done ${esc(p._doneTime)}${p._doneBy ? ' by '+esc(p._doneBy) : ''}</div>` : '';
+                const sugBadge = st==='out'
+                  ? `<span class="badge badge-oos">OUT • On the Fly — Make ${sugBatch} batch${sugBatch>1?'es':''}</span>`
+                  : st==='low'
+                    ? `<span class="badge badge-need">LOW — Make ${sugBatch} batch${sugBatch>1?'es':''}</span>`
+                    : st==='uncounted'
+                      ? `<span class="badge badge-loc">NOT COUNTED YET</span>`
+                      : `<span class="badge badge-ok">GOOD</span>`;
+                return `<tr class="${rowCls}">
+                  <td>
+                    <strong style="font-size:1rem;">${esc(p['Prep item'])}</strong>
+                    <div style="font-size:0.8rem;color:var(--muted);margin-top:3px;">Par: <strong>${esc(parDisp)}</strong></div>
+                    <div style="margin-top:5px;">${sugBadge}</div>${doneTime}
+                  </td>
+                  <td style="text-align:right;white-space:nowrap;">
+                    <div style="display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap;">
+                      ${rec && (st==='out' || st==='low') ? `<button class="btn btn-sm" onclick="openPrepCard(${rec.id}, ${sugBatch})">Open Recipe (${sugBatch}x)</button>` : ''}
+                      <button class="btn btn-touch ${st==='out'?'btn-danger':'btn-outline'}" onclick="setPrepTriStatus(${p.id},'out')">Out</button>
+                      <button class="btn btn-touch ${st==='low'?'':'btn-outline'}" style="${st==='low'?'background:var(--accent);':''}" onclick="setPrepTriStatus(${p.id},'low')">Low</button>
+                      <button class="btn btn-touch ${st==='good'?'btn-success':'btn-outline'}" onclick="setPrepTriStatus(${p.id},'good')">${st==='good'?'✓ Done':'Done'}</button>
+                      ${st==='good' ? `<button class="btn btn-sm btn-outline" onclick="setPrepTriStatus(${p.id},'${p._prevStatus||'uncounted'}')">Undo</button>` : ''}
+                    </div>
+                  </td>
+                </tr>`;
+              }).join('')}
+            </tbody></table>
           </div>`}
         `;
       }).join('') || `<div class="card" style="color:var(--muted);text-align:center;padding:24px;">All prep items are marked Good!</div>`;
     }
+
 
     function setPrepTriStatus(id, newStatus){
       if(BUSY_IDS.has('p'+id)) return;
