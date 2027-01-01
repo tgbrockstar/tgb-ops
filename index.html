@@ -450,6 +450,17 @@
         const j=await (await fetch(url)).json();
         if(!j.ok) return {ok:false,error:j.error||'Access Denied'};
         AUTH=Object.assign(AUTH,j.staff); DATA=j;
+        const todayKey = new Date().toISOString().slice(0, 10);
+        if (localStorage.getItem('tgb_prep_date') !== todayKey) {
+          localStorage.setItem('tgb_prep_date', todayKey);
+          LAST_PREP_UPDATE = { by: '', time: '' };
+          (DATA.prepList || []).forEach(p => {
+            delete p._localStatus;
+            delete p._prevStatus;
+            delete p._doneTime;
+            delete p._doneBy;
+          });
+        }
         document.getElementById('staffBadge').textContent=AUTH.name;
         ALL_TABS.forEach(t=>{ const el=document.getElementById('tile-'+t); if(el) el.style.display=(AUTH.isOwner||AUTH.allowedTabs.includes(t)||(t==='ordering'&&AUTH.canOrder))?'block':'none'; });
         document.getElementById('tile-settings').style.display=AUTH.isOwner?'block':'none';
