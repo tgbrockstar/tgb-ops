@@ -102,14 +102,20 @@
       <input id="loginPin" type="hidden" value="">
       <div class="pin-dots" id="pinDots"><div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div></div>
       <div class="pin-pad">
-        <button type="button" class="pin-key" data-d="1">1</button><button type="button" class="pin-key" data-d="2">2</button><button type="button" class="pin-key" data-d="3">3</button>
-        <button type="button" class="pin-key" data-d="4">4</button><button type="button" class="pin-key" data-d="5">5</button><button type="button" class="pin-key" data-d="6">6</button>
-        <button type="button" class="pin-key" data-d="7">7</button><button type="button" class="pin-key" data-d="8">8</button><button type="button" class="pin-key" data-d="9">9</button>
-        <button type="button" class="pin-key" data-a="clear">C</button><button type="button" class="pin-key" data-d="0">0</button><button type="button" class="pin-key" data-a="back">&#9003;</button>
-      </div>
-      <div id="loginErr" style="color:#ff5a5e;font-size:0.88rem;font-weight:800;min-height:20px;"></div>
-    </div>
-  </div>
+  <button type="button" class="pin-key" onclick="tapPinDigit(1)">1</button>
+  <button type="button" class="pin-key" onclick="tapPinDigit(2)">2</button>
+  <button type="button" class="pin-key" onclick="tapPinDigit(3)">3</button>
+  <button type="button" class="pin-key" onclick="tapPinDigit(4)">4</button>
+  <button type="button" class="pin-key" onclick="tapPinDigit(5)">5</button>
+  <button type="button" class="pin-key" onclick="tapPinDigit(6)">6</button>
+  <button type="button" class="pin-key" onclick="tapPinDigit(7)">7</button>
+  <button type="button" class="pin-key" onclick="tapPinDigit(8)">8</button>
+  <button type="button" class="pin-key" onclick="tapPinDigit(9)">9</button>
+  <button type="button" class="pin-key" onclick="clearPin()">C</button>
+  <button type="button" class="pin-key" onclick="tapPinDigit(0)">0</button>
+  <button type="button" class="pin-key" onclick="backPin()">&#9003;</button>
+</div>
+
 
   <!-- FULL-SCREEN RECIPE PREP CARD -->
   <div id="prepCardOverlay">
