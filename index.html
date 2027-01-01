@@ -363,6 +363,27 @@
         return {ok:true};
       }catch(e){ return {ok:false,error:'Connection error.'}; }
     }
+async function refreshAppData() {
+  const btn = document.getElementById('btnRefresh');
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = '↻ ...';
+  }
+  const activeView = document.querySelector('.view.active');
+  const currentId = activeView ? activeView.id.replace('view-', '') : 'overview';
+
+  const res = await loadAllData();
+  if (res.ok) {
+    if (currentId === 'prep') renderPrepList();
+    else if (currentId === 'inventory' && SELECTED_GROUP) openInventoryGroup(SELECTED_GROUP);
+    else if (currentId === 'ordering') openOrderingAllInOne();
+    else if (currentId === 'checklists' && SELECTED_CL) openChecklistType(SELECTED_CL);
+  }
+  if (btn) {
+    btn.disabled = false;
+    btn.textContent = '↻ Refresh';
+  }
+}
 
     function postBg(payload){
       payload.user=AUTH.user; payload.pin=AUTH.pin;
