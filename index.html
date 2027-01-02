@@ -554,7 +554,7 @@
     let autoSyncTimer = null, isAutoSyncing = false;
     let LAST_ACTION_AT = 0;
     let DATA_VERSION = 0;
-        let SERVER_REV = 0;
+    let SERVER_REV = 0;
     const DISMISSED_ORDER_IDS = new Set();
     const RECENT_ORDER_RESULTS = {}; // { orderId: { status: 'Delivered'|'Missing', itemName, ts } }
 
@@ -607,10 +607,9 @@
         .then(r => r.json())
         .then(res => {
           PENDING_SAVES = Math.max(0, PENDING_SAVES - 1);
+          if (res && res.rev) SERVER_REV = Number(res.rev);
           setSaveStatus(PENDING_SAVES > 0 ? 'Saving...' : 'All changes saved', PENDING_SAVES > 0 ? 'var(--yellow)' : 'var(--green)');
           return res;
-          if (res && res.rev) SERVER_REV = Number(res.rev);
-
         })
         .catch(() => {
           PENDING_SAVES = Math.max(0, PENDING_SAVES - 1);
@@ -764,7 +763,6 @@
         if(!j.ok) return {ok:false,error:j.error||'Access Denied'};
         AUTH=Object.assign(AUTH,j.staff); DATA=j;
         if (j.rev) SERVER_REV = Number(j.rev);
-
 
         const todayKey = new Date().toISOString().slice(0, 10);
         if (localStorage.getItem('tgb_prep_date') !== todayKey) {
@@ -1446,7 +1444,7 @@
 
     function markOrdFast(id, status, qty) {
       const idStr = String(id);
-      if (RECENT_ORDER_RESULTS[idStr]) return; // Prevent accidental double-tap
+      if (RECENT_ORDER_RESULTS[idStr]) return;
 
       const row = DATA.orders.find(o => String(o.id) === idStr);
       const itemName = row ? String(row['Item'] || '') : '';
@@ -1474,17 +1472,14 @@
         }
       }
 
-      // 1. INSTANT green/red highlight + badge (0ms)
       renderSupplierGroups();
       renderInventoryTable();
       updateBadges();
 
-      // 2. Save to Google Sheets in background
       if (!idStr.startsWith('tmp-')) {
         postBg({ action: 'updateOrderStatus', rowIndex: id, status, qty, note: '' });
       }
 
-      // 3. Smoothly clear the confirmation row after 3 seconds
       setTimeout(() => {
         delete RECENT_ORDER_RESULTS[idStr];
         renderSupplierGroups();
@@ -1669,8 +1664,7 @@
       }
     }
 
-    // === 5-SECOND SILENT BACKGROUND AUTO-SYNC (RACE-CONDITION SAFE) ===
-        // === 1-SECOND LIGHTWEIGHT VERSION CHECK ===
+    // === 1-SECOND LIGHTWEIGHT VERSION CHECK ===
     async function silentBackgroundSync() {
       if (isAutoSyncing) return;
       if (!AUTH.user || !AUTH.pin) return;
@@ -1730,6 +1724,38 @@
       autoSyncTimer = setInterval(silentBackgroundSync, 1000);
     }
 
+    document.addEventListener('DOMContentLoaded', async () => {
+      const savedUser = localStorage.getItem('tgb_saved_user');
+      if (savedUser) {
+        const uInp = document.getElementById('loginUser');
+        const chk = document.getElementById('saveUserCheck');
+        if (uInp) uInp.value = savedUser;
+        if (chk) chk.checked = true;
+      }
+
+      const hasBio = Boolean(localStorage.getItem('tgb_bio_cred') && window.PublicKeyCredential);
+      if (hasBio) {
+        const bioBtn = document.getElementById('btnBioUnlock');
+        if (bioBtn) bioBtn.style.display = 'inline-flex';
+      }
+
+      const rawSess = sessionStorage.getItem('tgb_session');
+      if (rawSess) {
+        try {
+          const sess = JSON.parse(rawSess);
+          if (sess.user && sess.pin) {
+            AUTH.user = sess.user;
+            AUTH.pin = sess.pin;
+            const res = await loadAllData();
+            if (res.ok) {
+              document.getElementById('loginOverlay').style.display = 'none';
+              resetAutoLock();
+              startAutoSync();
+              return;
+            }
+          }
+        } catch (e) {}
+      }
 
       if (hasBio) {
         setTimeout(() => {
