@@ -359,7 +359,7 @@
         <div class="ops-tile" id="tile-inventory" onclick="openInventoryGroups()"><span class="tile-badge high" id="badge-inventory">0</span><div class="tile-icon">📦</div><div class="tile-title">Inventory</div><div class="tile-sub">Stock &amp; Par</div></div>
         <div class="ops-tile" id="tile-ordering" onclick="openOrderingAllInOne()"><span class="tile-badge low" id="badge-ordering">0</span><div class="tile-icon">🚚</div><div class="tile-title">Ordering</div><div class="tile-sub">Order &amp; Deliver</div></div>
         <div class="ops-tile" id="tile-checklists" onclick="openChecklistsHome()"><div class="tile-icon">✅</div><div class="tile-title">Checklists</div><div class="tile-sub">Open / Close</div></div>
-        <div class="ops-tile" id="tile-credits" onclick="switchView('credits')"><span class="tile-badge low" id="badge-credits">0</span><div class="tile-icon">🎟️</div><div class="tile-title">Credits</div><div class="tile-sub">Redeem / Edit</div></div>
+        <div class="ops-tile" id="tile-credits" onclick="switchView('credits')"><div class="tile-icon">🎟️</div><div class="tile-title">Credits</div><div class="tile-sub">Redeem / Edit</div></div>
         <div class="ops-tile" id="tile-bulletins" onclick="switchView('bulletins')"><span class="tile-badge high" id="badge-bulletins">0</span><div class="tile-icon">📢</div><div class="tile-title">Bulletins</div><div class="tile-sub">Updates</div></div>
         <div class="ops-tile" id="tile-personal_recipes" style="display:none;" onclick="switchView('personal_recipes')"><div class="tile-icon">🔒</div><div class="tile-title">Personal</div><div class="tile-sub">Owner Vault</div></div>
         <div class="ops-tile" id="tile-settings" style="display:none;" onclick="switchView('settings')"><div class="tile-icon">⚙️</div><div class="tile-title">Settings</div><div class="tile-sub">Owner</div></div>
@@ -422,17 +422,10 @@
       </div>
     </section>
 
-    <!-- MOBILE-FIRST AUTO ORDERING -->
+    <!-- MOBILE-FIRST AUTO ORDERING (NO BOTTOM TABLE) -->
     <section id="view-ordering" class="view">
       <h3 style="color:var(--accent);margin-bottom:10px;font-size:1rem;">Ordering (Auto Low &amp; Out)</h3>
       <div id="ordSupplierGroups"></div>
-      <h3 style="color:var(--green);margin:16px 0 8px;font-size:0.95rem;">In Order / On the Way</h3>
-      <div class="card" style="padding:8px;">
-        <table style="font-size:0.8rem;">
-          <thead><tr><th style="padding:6px 4px;">Time</th><th style="padding:6px 4px;">Supplier</th><th style="padding:6px 4px;">Item</th><th style="padding:6px 4px;">Qty</th><th style="padding:6px 4px;">Delivery</th></tr></thead>
-          <tbody id="ordWayBody"></tbody>
-        </table>
-      </div>
     </section>
 
     <!-- CHECKLISTS -->
@@ -527,8 +520,17 @@
     const INV_GROUPS = ['Daily','Weekly','Spices & Sauces','Costco','Sysco'];
     const INV_LOCS = ['Walk-in Cooler','Freezer','Front Dry Storage','Back Dry Storage','Kitchen'];
 
+    // Default due days per group (0 = Sun, 1 = Mon, 2 = Tue, 3 = Wed, 4 = Thu, 5 = Fri, 6 = Sat)
+    const INV_GROUP_DUE_DAYS = {
+      'Daily': [0, 1, 2, 3, 4, 5, 6],
+      'Weekly': [1],
+      'Spices & Sauces': [2],
+      'Costco': [3],
+      'Sysco': [4]
+    };
+
     let AUTH = { user:'', pin:'', name:'', role:'', allowedTabs:[], isOwner:false, canOrder:false, lat:'', lng:'' };
-    let DATA = { prepList:[], inventory:[], suppliers:[], orders:[], checklists:[], credits:[], bulletins:[], acks:[], recipes:[], personalRecipes:[], itemPrices:[], inventoryMovements:[], staffAll:[], loginLogs:[], checklistLogs:[], prepLogs:[], shiftNote:'' };
+    let DATA = { prepList:[], inventory:[], suppliers:[], orders:[], checklists:[], credits:[], bulletins:[], acks:[], recipes:[], personalRecipes:[], itemPrices:[], inventoryMovements:[], staffAll:[], loginLogs:[], checklistLogs:[], prepLogs:[], shiftNote:'', groupLastCounted:{} };
     let TEMP_SUPPLIER_OVERRIDES = {};
     let ORD_TICKED = {};
     let PENDING_SAVES = 0;
@@ -613,6 +615,38 @@
 
     function isLow24h(item){ const ls=item['Low Since']; if(!ls) return false; const t=Date.parse(ls); return !isNaN(t)&&(Date.now()-t)>=86400000; }
 
+    function getInvGroupDueStatus(groupName) {
+      const todayKey = new Date().toISOString().slice(0, 10);
+      const lastCounted = (DATA.groupLastCounted && DATA.groupLastCounted[groupName]) || '';
+      if (lastCounted === todayKey) return '';
+
+      const dueDays = INV_GROUP_DUE_DAYS[groupName] || [];
+      const todayDay = new Date().getDay();
+      if (!dueDays.length) return '';
+
+      if (dueDays.includes(todayDay)) return 'due';
+
+      if (groupName !== 'Daily') {
+        const lastDate = lastCounted ? new Date(lastCounted + 'T00:00:00') : null;
+        for (const d of dueDays) {
+          if (d < todayDay) {
+            const diff = todayDay - d;
+            const targetDate = new Date();
+            targetDate.setDate(targetDate.getDate() - diff);
+            targetDate.setHours(0, 0, 0, 0);
+            if (!lastDate || lastDate < targetDate) return 'overdue';
+          }
+        }
+      }
+      return '';
+    }
+
+    function markGroupCountedLocal(groupName) {
+      if (!groupName) return;
+      if (!DATA.groupLastCounted) DATA.groupLastCounted = {};
+      DATA.groupLastCounted[groupName] = new Date().toISOString().slice(0, 10);
+    }
+
     function resetAutoLock() {
       clearTimeout(autoLockTimer);
       if (AUTH.isOwner) return;
@@ -688,7 +722,10 @@
       if (res.ok) {
         if (currentId === 'prep') { renderPrepList(); loadShiftNote(); }
         else if (currentId === 'batch_prep') renderRecipes();
-        else if (currentId === 'inventory' && SELECTED_GROUP) openInventoryGroup(SELECTED_GROUP);
+        else if (currentId === 'inventory') {
+          if (SELECTED_GROUP && document.getElementById('invTableWrap').style.display !== 'none') openInventoryGroup(SELECTED_GROUP);
+          else openInventoryGroups();
+        }
         else if (currentId === 'ordering') openOrderingAllInOne();
         else if (currentId === 'checklists' && SELECTED_CL) openChecklistType(SELECTED_CL);
       }
@@ -773,13 +810,12 @@
       document.getElementById('prepProgressFill').style.width=(totalCnt>0?Math.round((doneCnt/totalCnt)*100):0)+'%';
 
       const lowInv=(DATA.inventory||[]).filter(i=>num(i['Par'])>0&&num(i['On hand'])<num(i['Par'])).length;
-      const openCr=(DATA.credits||[]).filter(c=>String(c['status']||'Open').toLowerCase()==='open').length;
       const unread=(DATA.bulletins||[]).filter(b=>String(b['Active']||'Yes').toLowerCase()!=='no'&&!DATA.acks.some(a=>a['Bulletin ID']===b['ID']&&a['Staff Name']===AUTH.name)).length;
 
       const setB=(id,n)=>{ const el=document.getElementById(id); if(el){ el.textContent=n; el.classList.toggle('show',n>0);} };
       setB('badge-prep-todo',remPrep);
       document.getElementById('sub-prep-todo').textContent = remPrep>0 ? `${outCnt} out • ${lowCnt} low • ${uncountedCnt} left` : 'All done';
-      setB('badge-inventory',lowInv); setB('badge-ordering',lowInv); setB('badge-credits',openCr); setB('badge-bulletins',unread);
+      setB('badge-inventory',lowInv); setB('badge-ordering',lowInv); setB('badge-bulletins',unread);
     }
 
     function findRecipe(prepRow){
@@ -1060,7 +1096,7 @@
       renderRecipes(); renderPrepCardContent(); postBg(payload);
     }
 
-    // === COMPACT MOBILE INVENTORY WITH SMART STEP (+ / -), AUTO-SENDS LOW/OUT TO ORDERING ===
+    // === COMPACT MOBILE INVENTORY WITH SHARED DUE/OVERDUE BADGES ===
     function getSmartStep(val) {
       const n = Number(val) || 0;
       if (n % 1 !== 0) return 0.25;
@@ -1068,10 +1104,21 @@
       return 1;
     }
 
-    function openInventoryGroups(){
-      switchView('inventory'); document.getElementById('invGroupTiles').style.display='flex'; document.getElementById('invTableWrap').style.display='none';
-      const groups=[...new Set([...INV_GROUPS,...DATA.inventory.map(i=>i['Category']||i['Group']).filter(Boolean)])];
-      document.getElementById('invGroupTiles').innerHTML=groups.map(g=>{ const cnt=DATA.inventory.filter(i=>(i['Category']||i['Group']||'')===g).length; return `<div class="ops-tile" onclick="openInventoryGroup('${esc(g)}')"><div class="tile-icon">📁</div><div class="tile-title">${esc(g)}</div><div class="tile-sub">${cnt} item(s)</div></div>`; }).join('');
+    function openInventoryGroups() {
+      switchView('inventory');
+      document.getElementById('invGroupTiles').style.display = 'flex';
+      document.getElementById('invTableWrap').style.display = 'none';
+      const groups = [...new Set([...INV_GROUPS, ...DATA.inventory.map(i => i['Category'] || i['Group']).filter(Boolean)])];
+      document.getElementById('invGroupTiles').innerHTML = groups.map(g => {
+        const cnt = DATA.inventory.filter(i => (i['Category'] || i['Group'] || '') === g).length;
+        const st = getInvGroupDueStatus(g);
+        const badge = st === 'overdue'
+          ? `<span class="tile-badge high show" style="font-size:0.6rem;padding:0 6px;">OVERDUE</span>`
+          : (st === 'due'
+              ? `<span class="tile-badge low show" style="font-size:0.6rem;padding:0 6px;">DUE</span>`
+              : '');
+        return `<div class="ops-tile ${st ? 'urgent' : ''}" onclick="openInventoryGroup('${esc(g)}')">${badge}<div class="tile-icon">📁</div><div class="tile-title">${esc(g)}</div><div class="tile-sub">${cnt} item(s)</div></div>`;
+      }).join('');
     }
     function openInventoryGroup(g){ SELECTED_GROUP=g; document.getElementById('invGroupTiles').style.display='none'; document.getElementById('invTableWrap').style.display='block'; document.getElementById('invGroupTitle').textContent=g; renderInventoryTable(); }
 
@@ -1127,24 +1174,30 @@
       const step = getSmartStep(par > 0 ? par : cur);
       const next = Math.max(0, Math.round((cur + (dir * step)) * 100) / 100);
       item['On hand'] = next;
+      const grp = SELECTED_GROUP || item['Category'] || item['Group'] || '';
+      markGroupCountedLocal(grp);
       const inp = document.getElementById('iq-' + id);
       if (inp) inp.value = next;
       renderInventoryTable();
       renderSupplierGroups();
       updateBadges();
-      postBg({ action: 'updateInventoryCount', rowIndex: id, qty: next });
+      postBg({ action: 'updateInventoryCount', rowIndex: id, qty: next, group: grp });
     }
     function saveCountFast(id){
       const qty=num(document.getElementById('iq-'+id).value), item=DATA.inventory.find(x=>x.id===id);
       if(item) item['On hand']=qty;
+      const grp = SELECTED_GROUP || (item ? (item['Category'] || item['Group'] || '') : '');
+      markGroupCountedLocal(grp);
       renderInventoryTable(); renderSupplierGroups(); updateBadges();
-      postBg({action:'updateInventoryCount',rowIndex:id,qty});
+      postBg({action:'updateInventoryCount',rowIndex:id,qty,group:grp});
     }
     function markOutFast(id){
       const item=DATA.inventory.find(x=>x.id===id);
       if(item) item['On hand']=0;
+      const grp = SELECTED_GROUP || (item ? (item['Category'] || item['Group'] || '') : '');
+      markGroupCountedLocal(grp);
       renderInventoryTable(); renderSupplierGroups(); updateBadges();
-      postBg({action:'updateInventoryCount',rowIndex:id,qty:0});
+      postBg({action:'updateInventoryCount',rowIndex:id,qty:0,group:grp});
     }
     function moveInvMeta(id,patch){
       const item=DATA.inventory.find(x=>x.id===id);
@@ -1161,7 +1214,7 @@
         (o['Arrived qty'] === '' || o['Arrived qty'] === null || o['Arrived qty'] === undefined)
       ) || null;
     }
-    function openOrderingAllInOne(){ switchView('ordering'); renderSupplierGroups(); renderOnTheWay(); }
+    function openOrderingAllInOne(){ switchView('ordering'); renderSupplierGroups(); }
     function tempSwitchSupplier(itemId,newSup){ TEMP_SUPPLIER_OVERRIDES[itemId]=newSup; renderSupplierGroups(); }
 
     function updateOrdTickedBar() {
@@ -1192,14 +1245,13 @@
       renderSupplierGroups();
     }
 
-     function renderSupplierGroups() {
+    function renderSupplierGroups() {
       const allSups = [...new Set([
         ...DATA.suppliers.map(s => s['Supplier']).filter(Boolean),
         ...DATA.inventory.map(i => i['Supplier']).filter(Boolean),
         'Unassigned'
       ])];
 
-      // AUTOMATICALLY pull all Low, Out of Stock, and On-Order items
       const queued = (DATA.inventory || []).filter(i => {
         const parVal = num(i['Par']);
         const onHand = num(i['On hand']);
@@ -1273,8 +1325,7 @@
       updateOrdTickedBar();
     }
 
-
-        function startWaOrder(sup) {
+    function startWaOrder(sup) {
       const queued = (DATA.inventory || []).filter(i =>
         (TEMP_SUPPLIER_OVERRIDES[i.id] || i['Supplier'] || 'Unassigned') === sup && ORD_TICKED[i.id]
       );
@@ -1303,39 +1354,47 @@
       document.body.removeChild(a);
     }
 
-
     function confirmWaSent(wasSent) {
       document.getElementById('waModalOverlay').classList.remove('open');
       if (wasSent && PENDING_WA_ORDER) {
         const order = PENDING_WA_ORDER, nowLabel = nowTimeShort();
+        const tmpPrefix = 'tmp-' + Date.now() + '-';
         order.items.forEach((it, idx) => {
-          DATA.orders.unshift({ id: 'tmp-' + Date.now() + '-' + idx, 'Ordered': nowLabel, 'Supplier': order.supplier, 'Item': it.name, 'Ordered qty': String(it.qty), 'Arrived qty': '', 'Delivery note': 'In Order' });
+          DATA.orders.unshift({
+            id: tmpPrefix + idx,
+            'Ordered': nowLabel,
+            'Supplier': order.supplier,
+            'Item': it.name,
+            'Ordered qty': String(it.qty),
+            'Arrived qty': '',
+            'Delivery note': 'In Order'
+          });
           const inv = DATA.inventory.find(x => x['Item name'] === it.name);
           if (inv) delete ORD_TICKED[inv.id];
         });
-        renderSupplierGroups(); renderOnTheWay(); updateBadges();
-        postBg({ action: 'logOrderSent', supplier: order.supplier, items: order.items, expectedDelivery: order.expectedDelivery }).then(res => {
-          if (res && res.createdIds) {
-            res.createdIds.forEach(c => { const match = DATA.orders.find(o => String(o.id).startsWith('tmp-') && o['Item'] === c.name); if (match) match.id = c.id; });
-            renderSupplierGroups(); renderOnTheWay();
+        renderSupplierGroups();
+        updateBadges();
+
+        postBg({
+          action: 'logOrderSent',
+          supplier: order.supplier,
+          items: order.items,
+          expectedDelivery: order.expectedDelivery || ''
+        }).then(res => {
+          if (!res || !res.ok) {
+            alert('Order did NOT save to Google Sheets: ' + (res && res.error ? res.error : 'Network / deploy error'));
+            return;
+          }
+          if (res.createdIds) {
+            res.createdIds.forEach(c => {
+              const match = DATA.orders.find(o => String(o.id).startsWith(tmpPrefix) && o['Item'] === c.name);
+              if (match) match.id = c.id;
+            });
+            renderSupplierGroups();
           }
         });
       }
       PENDING_WA_ORDER = null;
-    }
-
-    function renderOnTheWay() {
-      const way = (DATA.orders || []).filter(o => o['Arrived qty'] === '' || o['Arrived qty'] === null || o['Arrived qty'] === undefined);
-      document.getElementById('ordWayBody').innerHTML = way.map(o => `<tr>
-        <td style="font-size:0.74rem;color:var(--muted);padding:6px 4px;">${esc(o['Ordered'])}</td>
-        <td style="padding:6px 4px;font-size:0.78rem;">${esc(o['Supplier'])}</td>
-        <td style="padding:6px 4px;"><strong>${esc(o['Item'])}</strong></td>
-        <td style="padding:6px 4px;">${esc(o['Ordered qty'])}</td>
-        <td style="padding:6px 4px;white-space:nowrap;">
-          <button class="btn btn-sm btn-success" style="min-height:32px;padding:4px 8px;font-size:0.72rem;" onclick="markOrdFast('${o.id}','Delivered','${esc(o['Ordered qty'])}')">Delivered</button>
-          <button class="btn btn-sm btn-danger" style="min-height:32px;padding:4px 8px;font-size:0.72rem;" onclick="markOrdFast('${o.id}','Missing','0')">Miss</button>
-        </td>
-      </tr>`).join('') || '<tr><td colspan="5" style="color:var(--muted);padding:10px;">No items currently in order.</td></tr>';
     }
 
     function markOrdFast(id, status, qty) {
@@ -1359,7 +1418,6 @@
       }
 
       renderSupplierGroups();
-      renderOnTheWay();
       renderInventoryTable();
       updateBadges();
 
@@ -1395,12 +1453,12 @@
         return `<tr><td><strong>${esc(c['code'])}</strong></td><td>${esc(c['name'])}</td><td>${esc(c['what'])}</td><td>$${esc(c['amount'])}</td><td>${esc(c['reason'])}</td><td><span class="badge ${cls}">${esc(st)}</span></td><td style="white-space:nowrap;">${btns} <button class="btn btn-sm btn-outline" onclick="editCreditPrompt(${c.id},'${esc(c['name'])}','${esc(c['what'])}','${esc(c['amount'])}','${esc(c['reason'])}')">Edit</button></td></tr>`;
       }).join('');
     }
-    function setCreditStatusFast(id,status){ const c=DATA.credits.find(x=>x.id===id); if(c) c['status']=status; renderCredits(); updateBadges(); postBg({action:'updateCreditStatus',rowIndex:id,status}); }
+    function setCreditStatusFast(id,status){ const c=DATA.credits.find(x=>x.id===id); if(c) c['status']=status; renderCredits(); postBg({action:'updateCreditStatus',rowIndex:id,status}); }
     function addCredit() {
       const name = crName.value.trim(), what = crWhat.value.trim(), amount = num(crAmt.value), reason = crReason.value.trim(); if (!name) return;
       const tempId = 'tmp-' + Date.now();
       DATA.credits.unshift({ id: tempId, code: 'TGB-...', name, what, amount, reason, status: 'Open' });
-      crName.value = ''; crWhat.value = ''; crAmt.value = ''; crReason.value = ''; renderCredits(); updateBadges();
+      crName.value = ''; crWhat.value = ''; crAmt.value = ''; crReason.value = ''; renderCredits();
       postBg({ action: 'addCredit', name, what, amount, reason }).then(res => { const c = DATA.credits.find(x => x.id === tempId); if (c && res && res.code) c.code = res.code; renderCredits(); });
     }
     function editCreditPrompt(id, n, w, a, r) {
@@ -1560,7 +1618,6 @@
         if (bioBtn) bioBtn.style.display = 'inline-flex';
       }
 
-      // 1. Restore active session on browser refresh (no prompt needed)
       const rawSess = sessionStorage.getItem('tgb_session');
       if (rawSess) {
         try {
@@ -1578,7 +1635,6 @@
         } catch (e) {}
       }
 
-      // 2. Otherwise, auto-trigger Face ID / Fingerprint if enabled on this phone
       if (hasBio) {
         setTimeout(() => {
           if (document.getElementById('loginOverlay').style.display !== 'none') {
