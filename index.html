@@ -145,6 +145,9 @@
         <button type="button" class="pin-key" onclick="backPin()">&#9003;</button>
       </div>
       <div id="loginErr" style="color:#ff5a5e;font-size:0.88rem;font-weight:800;min-height:20px;"></div>
+      <button id="btnBioUnlock" type="button" class="btn btn-outline" style="width:100%;margin-top:10px;display:none;" onclick="unlockWithBiometrics()">
+        🔓 Unlock with Face ID / Fingerprint
+      </button>
     </div>
   </div>
 
@@ -317,6 +320,12 @@
 
     <!-- OWNER SETTINGS -->
     <section id="view-settings" class="view">
+      <div class="card">
+        <h3 style="color:var(--accent);margin-bottom:8px;">Owner Biometric Quick-Unlock (This Device Only)</h3>
+        <button class="btn btn-sm btn-success" onclick="setupBiometrics()">Enable Face ID / Fingerprint</button>
+        <button class="btn btn-sm btn-outline" onclick="disableBiometrics()">Remove</button>
+        <span id="bioStatus" style="color:var(--muted);font-size:0.82rem;margin-left:8px;"></span>
+      </div>
       <div class="card"><h3 style="color:var(--accent);margin-bottom:10px;">Staff Tab &amp; Ordering Permissions</h3><div id="permAdminList"></div></div>
       <div class="card">
         <h3 style="color:var(--accent);margin-bottom:10px;">Item Pricing &amp; Food Cost (Item_Prices Sheet)</h3>
@@ -518,6 +527,8 @@
         ALL_TABS.forEach(t=>{ const el=document.getElementById('tile-'+t); if(el) el.style.display=(AUTH.isOwner||AUTH.allowedTabs.includes(t)||(t==='ordering'&&AUTH.canOrder))?'block':'none'; });
         document.getElementById('tile-settings').style.display=AUTH.isOwner?'block':'none';
         document.getElementById('tile-personal_recipes').style.display=AUTH.isOwner?'block':'none';
+        const bioSt = document.getElementById('bioStatus');
+        if (bioSt) bioSt.textContent = localStorage.getItem('tgb_bio_cred') ? 'Enabled on this device' : 'Not set up';
         renderCredits(); renderBulletins(); renderRecipes(); renderPersonalRecipes(); renderAdminPerms(); renderItemPrices(); renderLogs(); loadShiftNote(); updateBadges();
         return {ok:true};
       }catch(e){ return {ok:false,error:'Connection error.'}; }
@@ -1230,13 +1241,126 @@
       document.getElementById('loginLogsBody').innerHTML=(DATA.loginLogs||[]).map(l=>`<tr><td style="font-size:0.78rem;color:var(--muted);">${esc(l['Timestamp'])}</td><td><strong>${esc(l['Staff Name'])}</strong></td><td><span class="badge ${String(l['Status']).toLowerCase()==='success'?'badge-ok':'badge-oos'}">${esc(l['Status'])}</span></td><td style="font-size:0.78rem;">${esc(l['Details'])}</td></tr>`).join('');
     }
 
-    document.addEventListener('DOMContentLoaded', async () => {
+    // === OWNER BIOMETRIC QUICK-UNLOCK (PERSONAL PHONE ONLY) ===
+    function b64ToBuf(b64) { return Uint8Array.from(atob(b64), c => c.charCodeAt(0)); }
+    function bufToB64(buf) { return btoa(String.fromCharCode(...new Uint8Array(buf))); }
+
+    async function setupBiometrics() {
+      if (!AUTH.isOwner) return alert('Only Owners can enable biometric quick-unlock.');
+      if (!window.PublicKeyCredential) return alert('Biometrics are not supported on this browser.');
+      try {
+        const challenge = crypto.getRandomValues(new Uint8Array(32));
+        const userId = new TextEncoder().encode(AUTH.user);
+        const cred = await navigator.credentials.create({
+          publicKey: {
+            challenge,
+            rp: { name: 'TGB OPS', id: window.location.hostname },
+            user: { id: userId, name: AUTH.user, displayName: AUTH.name },
+            pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
+            authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required' },
+            timeout: 60000
+          }
+        });
+        localStorage.setItem('tgb_bio_cred', bufToB64(cred.rawId));
+        localStorage.setItem('tgb_bio_user', AUTH.user);
+        localStorage.setItem('tgb_bio_pin', AUTH.pin);
+        const bioSt = document.getElementById('bioStatus');
+        if (bioSt) bioSt.textContent = 'Enabled on this device';
+        alert('Face ID / Fingerprint quick-unlock enabled!');
+      } catch (e) {
+        alert('Biometric setup cancelled or unavailable: ' + e.message);
+      }
+    }
+
+    function disableBiometrics() {
+      localStorage.removeItem('tgb_bio_cred');
+      localStorage.removeItem('tgb_bio_user');
+      localStorage.removeItem('tgb_bio_pin');
+      const bioSt = document.getElementById('bioStatus');
+      if (bioSt) bioSt.textContent = 'Removed';
+      const bioBtn = document.getElementById('btnBioUnlock');
+      if (bioBtn) bioBtn.style.display = 'none';
+    }
+
+    async function unlockWithBiometrics() {
+      const credB64 = localStorage.getItem('tgb_bio_cred');
+      const u = localStorage.getItem('tgb_bio_user');
+      const p = localStorage.getItem('tgb_bio_pin');
+      if (!credB64 || !u || !p) return;
+      try {
+        const challenge = crypto.getRandomValues(new Uint8Array(32));
+        await navigator.credentials.get({
+          publicKey: {
+            challenge,
+            allowCredentials: [{ type: 'public-key', id: b64ToBuf(credB64) }],
+            userVerification: 'required',
+            timeout: 60000
+          }
+        });
+        AUTH.user = u;
+        AUTH.pin = p;
+        document.getElementById('loginErr').textContent = 'Unlocking...';
+        const res = await loadAllData();
+        if (res.ok) {
+          sessionStorage.setItem('tgb_session', JSON.stringify({ user: u, pin: p }));
+          document.getElementById('loginOverlay').style.display = 'none';
+          document.getElementById('loginErr').textContent = '';
+          resetAutoLock();
+          switchView('overview');
+        } else {
+          document.getElementById('loginErr').textContent = res.error || 'Access Denied';
+        }
+      } catch (e) {
+        document.getElementById('loginErr').textContent = 'Biometric unlock cancelled.';
+      }
+    }
+
+        document.addEventListener('DOMContentLoaded', async () => {
       const savedUser = localStorage.getItem('tgb_saved_user');
       if (savedUser) {
         const uInp = document.getElementById('loginUser');
         const chk = document.getElementById('saveUserCheck');
         if (uInp) uInp.value = savedUser;
         if (chk) chk.checked = true;
+      }
+
+      const hasBio = Boolean(localStorage.getItem('tgb_bio_cred') && window.PublicKeyCredential);
+      if (hasBio) {
+        const bioBtn = document.getElementById('btnBioUnlock');
+        if (bioBtn) bioBtn.style.display = 'inline-flex';
+      }
+
+      // 1. Restore active session on browser refresh (no prompt needed)
+      const rawSess = sessionStorage.getItem('tgb_session');
+      if (rawSess) {
+        try {
+          const sess = JSON.parse(rawSess);
+          if (sess.user && sess.pin) {
+            AUTH.user = sess.user;
+            AUTH.pin = sess.pin;
+            const res = await loadAllData();
+            if (res.ok) {
+              document.getElementById('loginOverlay').style.display = 'none';
+              resetAutoLock();
+              return;
+            }
+          }
+        } catch (e) {}
+      }
+
+      // 2. Otherwise, auto-trigger Face ID / Fingerprint if enabled on this phone
+      if (hasBio) {
+        setTimeout(() => {
+          if (document.getElementById('loginOverlay').style.display !== 'none') {
+            unlockWithBiometrics();
+          }
+        }, 300);
+      }
+    });
+
+      if (localStorage.getItem('tgb_bio_cred') && window.PublicKeyCredential) {
+        const bioBtn = document.getElementById('btnBioUnlock');
+        if (bioBtn) bioBtn.style.display = 'inline-flex';
       }
 
       const rawSess = sessionStorage.getItem('tgb_session');
