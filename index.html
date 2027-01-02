@@ -1348,35 +1348,13 @@
         } catch (e) {}
       }
 
-      // 2. Otherwise, auto-trigger Face ID / Fingerprint if enabled on this phone
+            // 2. Otherwise, auto-trigger Face ID / Fingerprint if enabled on this phone
       if (hasBio) {
         setTimeout(() => {
           if (document.getElementById('loginOverlay').style.display !== 'none') {
             unlockWithBiometrics();
           }
         }, 300);
-      }
-    });
-
-      if (localStorage.getItem('tgb_bio_cred') && window.PublicKeyCredential) {
-        const bioBtn = document.getElementById('btnBioUnlock');
-        if (bioBtn) bioBtn.style.display = 'inline-flex';
-      }
-
-      const rawSess = sessionStorage.getItem('tgb_session');
-      if (rawSess) {
-        try {
-          const sess = JSON.parse(rawSess);
-          if (sess.user && sess.pin) {
-            AUTH.user = sess.user;
-            AUTH.pin = sess.pin;
-            const res = await loadAllData();
-            if (res.ok) {
-              document.getElementById('loginOverlay').style.display = 'none';
-              resetAutoLock();
-            }
-          }
-        } catch (e) {}
       }
     });
   </script>
