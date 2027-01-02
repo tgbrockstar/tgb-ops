@@ -1192,7 +1192,7 @@
       renderSupplierGroups();
     }
 
-    function renderSupplierGroups() {
+     function renderSupplierGroups() {
       const allSups = [...new Set([
         ...DATA.suppliers.map(s => s['Supplier']).filter(Boolean),
         ...DATA.inventory.map(i => i['Supplier']).filter(Boolean),
@@ -1236,15 +1236,22 @@
 
                 return `
                   <div class="ord-item-row ${isChecked ? 'checked' : ''}">
-                    <input type="checkbox" class="ord-cb" ${isChecked ? 'checked' : ''} onchange="toggleOrdTick(${i.id}, ${defQty})">
+                    ${!openOrd ? `<input type="checkbox" class="ord-cb" ${isChecked ? 'checked' : ''} onchange="toggleOrdTick(${i.id}, ${defQty})">` : ''}
                     <div class="ord-item-main">
-                      <div class="ord-item-name">${esc(i['Item name'])}</div>
-                      <div class="ord-meta-row">
-                        ${openOrd ? `<span class="ord-pill ord-pill-onorder">On order · ${esc(openOrd['Supplier'] || sup)}</span>` : ''}
+                      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+                        <div class="ord-item-name" style="margin-bottom:0;">${esc(i['Item name'])}</div>
+                        ${openOrd ? `
+                          <div style="display:flex;gap:6px;align-items:center;">
+                            <button type="button" class="btn btn-sm btn-success" style="min-height:30px;padding:4px 10px;font-size:0.74rem;" onclick="markOrdFast('${openOrd.id}','Delivered','${esc(openOrd['Ordered qty'])}')">Delivered</button>
+                            <button type="button" class="btn btn-sm btn-danger" style="min-height:30px;padding:4px 10px;font-size:0.74rem;" onclick="markOrdFast('${openOrd.id}','Missing','0')">Miss</button>
+                          </div>` : ''}
+                      </div>
+                      <div class="ord-meta-row" style="margin-top:5px;">
+                        ${openOrd ? `<span class="ord-pill ord-pill-onorder">In order · ${esc(openOrd['Supplier'] || sup)}</span>` : ''}
                         <span class="ord-pill ${isOut ? 'ord-pill-out' : 'ord-pill-low'}">${isOut ? 'Out' : 'Low'}</span>
                         <span>${onHand} left · par ${esc(parRaw)}</span>
                       </div>
-                      ${isChecked ? `
+                      ${isChecked && !openOrd ? `
                         <div class="ord-controls">
                           <div class="ord-stepper">
                             <button type="button" class="ord-step-btn" onclick="stepOrdQty(${i.id}, -1)">−</button>
@@ -1266,13 +1273,12 @@
       updateOrdTickedBar();
     }
 
-    function startWaOrder(sup) {
+
+        function startWaOrder(sup) {
       const queued = (DATA.inventory || []).filter(i =>
         (TEMP_SUPPLIER_OVERRIDES[i.id] || i['Supplier'] || 'Unassigned') === sup && ORD_TICKED[i.id]
       );
       if (!queued.length) return alert('Tick at least one item.');
-      const eta = prompt('Expected delivery (e.g., Tomorrow 10:00 AM):', 'Tomorrow 10:00 AM');
-      if (eta === null) return;
 
       const items = queued.map(i => ({
         name: i['Item name'],
@@ -1281,10 +1287,10 @@
       }));
       const phone = String((DATA.suppliers.find(s => s['Supplier'] === sup) || {})['Phone'] || '').replace(/\D/g, '');
       const lines = items.map(x => `• ${x.name} – ${x.qty}`).join('\n');
-      const msg = `The Gully Bites – Order Request\n\nHello,\n\nWe would like to place the following order:\n\n${lines}\n\nExpected Delivery: ${eta}\n\nThank you!\nThe Gully Bites Team`;
+      const msg = `${lines}\n\nThank you`;
 
-      PENDING_WA_ORDER = { supplier: sup, items, expectedDelivery: eta };
-      document.getElementById('waModalInfo').textContent = `${sup} — ${items.length} item(s) • ETA: ${eta}`;
+      PENDING_WA_ORDER = { supplier: sup, items, expectedDelivery: '' };
+      document.getElementById('waModalInfo').textContent = `${sup} — ${items.length} item(s)`;
       document.getElementById('waModalOverlay').classList.add('open');
 
       const waUrl = `https://wa.me/${phone}?text=${encodeURIComponent(msg)}`;
@@ -1296,6 +1302,7 @@
       a.click();
       document.body.removeChild(a);
     }
+
 
     function confirmWaSent(wasSent) {
       document.getElementById('waModalOverlay').classList.remove('open');
