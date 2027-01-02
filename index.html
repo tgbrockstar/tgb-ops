@@ -149,10 +149,18 @@
       padding: 13px 14px;
       border-bottom: 1px solid #efefef;
       background: #ffffff;
-      transition: background 0.12s ease;
+      transition: background 0.15s ease;
     }
     .ord-item-row:last-child { border-bottom: none; }
     .ord-item-row.checked { background: #ffeadd; }
+    .ord-item-row.delivered-now {
+      background: #dcfce7 !important;
+      border-left: 5px solid #35B85A;
+    }
+    .ord-item-row.missed-now {
+      background: #fee2e2 !important;
+      border-left: 5px solid #ff3b3f;
+    }
     .ord-cb {
       width: 22px;
       height: 22px;
@@ -541,7 +549,13 @@
     let UNDO_ACTION = null, undoTimer = null;
     let COLLAPSED_SECTIONS = {};
     let stepTimerInterval = null, stepTimerSeconds = 0, stepTimerInitial = 0;
+
+    // Sync & instant UI state tracking
     let autoSyncTimer = null, isAutoSyncing = false;
+    let LAST_ACTION_AT = 0;
+    let DATA_VERSION = 0;
+    const DISMISSED_ORDER_IDS = new Set();
+    const RECENT_ORDER_RESULTS = {}; // { orderId: { status: 'Delivered'|'Missing', itemName, ts } }
 
     function esc(s){ return String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
     function parseParNumber(v) {
@@ -581,6 +595,8 @@
       payload.user = AUTH.user;
       payload.pin = AUTH.pin;
       PENDING_SAVES++;
+      LAST_ACTION_AT = Date.now();
+      DATA_VERSION++;
       setSaveStatus('Saving...', 'var(--yellow)');
       return fetch(SHEET_API_URL, {
         method: 'POST',
@@ -1212,10 +1228,11 @@
       postBg(Object.assign({action:'updateInventoryMeta',rowIndex:id},patch));
     }
 
-    // === MOBILE-FIRST AUTO ORDERING (CARD LAYOUT) ===
+    // === MOBILE-FIRST AUTO ORDERING (CARD LAYOUT + INSTANT GREEN DELIVERED) ===
     function findOpenOrderForItem(itemName) {
       const target = String(itemName || '').trim().toLowerCase();
       return (DATA.orders || []).find(o =>
+        !DISMISSED_ORDER_IDS.has(String(o.id)) &&
         String(o['Item'] || '').trim().toLowerCase() === target &&
         (o['Arrived qty'] === '' || o['Arrived qty'] === null || o['Arrived qty'] === undefined)
       ) || null;
@@ -1258,11 +1275,16 @@
         'Unassigned'
       ])];
 
+      const recentNames = new Set(
+        Object.values(RECENT_ORDER_RESULTS).map(r => r.itemName.toLowerCase())
+      );
+
       const queued = (DATA.inventory || []).filter(i => {
         const parVal = num(i['Par']);
         const onHand = num(i['On hand']);
         const hasOpen = Boolean(findOpenOrderForItem(i['Item name']));
-        return hasOpen || (parVal > 0 && onHand < parVal);
+        const isRecent = recentNames.has(String(i['Item name'] || '').toLowerCase());
+        return isRecent || hasOpen || (parVal > 0 && onHand < parVal);
       });
 
       const activeSups = [...new Set(queued.map(i => TEMP_SUPPLIER_OVERRIDES[i.id] || i['Supplier'] || 'Unassigned'))];
@@ -1282,6 +1304,11 @@
             <div>
               ${items.map(i => {
                 const openOrd = findOpenOrderForItem(i['Item name']);
+                const recentEntry = Object.entries(RECENT_ORDER_RESULTS).find(
+                  ([, v]) => v.itemName.toLowerCase() === String(i['Item name'] || '').toLowerCase()
+                );
+                const recentStatus = recentEntry ? recentEntry[1].status : '';
+
                 const onHand = num(i['On hand']);
                 const parRaw = String(i['Par'] || '').trim();
                 const parVal = num(parRaw);
@@ -1291,25 +1318,32 @@
                 const isChecked = Boolean(ORD_TICKED[i.id]);
                 const curQty = isChecked ? ORD_TICKED[i.id].qty : defQty;
                 const usualSup = i['Supplier'] || 'Unassigned';
+                const rowClass = recentStatus === 'Delivered'
+                  ? 'delivered-now'
+                  : (recentStatus === 'Missing' ? 'missed-now' : (isChecked ? 'checked' : ''));
 
                 return `
-                  <div class="ord-item-row ${isChecked ? 'checked' : ''}">
-                    ${!openOrd ? `<input type="checkbox" class="ord-cb" ${isChecked ? 'checked' : ''} onchange="toggleOrdTick(${i.id}, ${defQty})">` : ''}
+                  <div class="ord-item-row ${rowClass}">
+                    ${!openOrd && !recentStatus ? `<input type="checkbox" class="ord-cb" ${isChecked ? 'checked' : ''} onchange="toggleOrdTick(${i.id}, ${defQty})">` : ''}
                     <div class="ord-item-main">
                       <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
                         <div class="ord-item-name" style="margin-bottom:0;">${esc(i['Item name'])}</div>
-                        ${openOrd ? `
-                          <div style="display:flex;gap:6px;align-items:center;">
-                            <button type="button" class="btn btn-sm btn-success" style="min-height:30px;padding:4px 10px;font-size:0.74rem;" onclick="markOrdFast('${openOrd.id}','Delivered','${esc(openOrd['Ordered qty'])}')">Delivered</button>
-                            <button type="button" class="btn btn-sm btn-danger" style="min-height:30px;padding:4px 10px;font-size:0.74rem;" onclick="markOrdFast('${openOrd.id}','Missing','0')">Miss</button>
-                          </div>` : ''}
+                        ${recentStatus === 'Delivered'
+                          ? `<span class="badge badge-ok" style="background:#35B85A;color:#071a0c;">Delivered ✓</span>`
+                          : recentStatus === 'Missing'
+                            ? `<span class="badge badge-oos">Missed</span>`
+                            : openOrd ? `
+                              <div style="display:flex;gap:6px;align-items:center;">
+                                <button type="button" class="btn btn-sm btn-success" style="min-height:30px;padding:4px 10px;font-size:0.74rem;" onclick="markOrdFast('${openOrd.id}','Delivered','${esc(openOrd['Ordered qty'])}')">Delivered</button>
+                                <button type="button" class="btn btn-sm btn-danger" style="min-height:30px;padding:4px 10px;font-size:0.74rem;" onclick="markOrdFast('${openOrd.id}','Missing','0')">Miss</button>
+                              </div>` : ''}
                       </div>
                       <div class="ord-meta-row" style="margin-top:5px;">
-                        ${openOrd ? `<span class="ord-pill ord-pill-onorder">In order · ${esc(openOrd['Supplier'] || sup)}</span>` : ''}
+                        ${openOrd && !recentStatus ? `<span class="ord-pill ord-pill-onorder">In order · ${esc(openOrd['Supplier'] || sup)}</span>` : ''}
                         <span class="ord-pill ${isOut ? 'ord-pill-out' : 'ord-pill-low'}">${isOut ? 'Out' : 'Low'}</span>
                         <span>${onHand} left · par ${esc(parRaw)}</span>
                       </div>
-                      ${isChecked && !openOrd ? `
+                      ${isChecked && !openOrd && !recentStatus ? `
                         <div class="ord-controls">
                           <div class="ord-stepper">
                             <button type="button" class="ord-step-btn" onclick="stepOrdQty(${i.id}, -1)">−</button>
@@ -1378,6 +1412,8 @@
           const inv = DATA.inventory.find(x => x['Item name'] === it.name);
           if (inv) delete ORD_TICKED[inv.id];
         });
+        LAST_ACTION_AT = Date.now();
+        DATA_VERSION++;
         renderSupplierGroups();
         updateBadges();
 
@@ -1404,13 +1440,23 @@
     }
 
     function markOrdFast(id, status, qty) {
-      const row = DATA.orders.find(o => String(o.id) === String(id));
+      const idStr = String(id);
+      if (RECENT_ORDER_RESULTS[idStr]) return; // Prevent accidental double-tap
+
+      const row = DATA.orders.find(o => String(o.id) === idStr);
+      const itemName = row ? String(row['Item'] || '') : '';
+
+      DISMISSED_ORDER_IDS.add(idStr);
+      RECENT_ORDER_RESULTS[idStr] = { status, itemName, ts: Date.now() };
+      LAST_ACTION_AT = Date.now();
+      DATA_VERSION++;
+
       if (row) row['Arrived qty'] = status === 'Delivered' ? qty : '0';
 
       if (status === 'Delivered' && row) {
         const delQty = parseFloat(String(qty).match(/\d+(?:\.\d+)?/)) || 0;
         const invItem = DATA.inventory.find(i =>
-          String(i['Item name'] || '').toLowerCase() === String(row['Item'] || '').toLowerCase()
+          String(i['Item name'] || '').toLowerCase() === itemName.toLowerCase()
         );
         if (invItem) {
           const newOnHand = num(invItem['On hand']) + delQty;
@@ -1423,13 +1469,21 @@
         }
       }
 
+      // 1. INSTANT green/red highlight + badge (0ms)
       renderSupplierGroups();
       renderInventoryTable();
       updateBadges();
 
-      if (!String(id).startsWith('tmp-')) {
+      // 2. Save to Google Sheets in background
+      if (!idStr.startsWith('tmp-')) {
         postBg({ action: 'updateOrderStatus', rowIndex: id, status, qty, note: '' });
       }
+
+      // 3. Smoothly clear the confirmation row after 3 seconds
+      setTimeout(() => {
+        delete RECENT_ORDER_RESULTS[idStr];
+        renderSupplierGroups();
+      }, 3000);
     }
 
     // CHECKLISTS
@@ -1610,22 +1664,25 @@
       }
     }
 
-    // === 5-SECOND SILENT BACKGROUND AUTO-SYNC ===
+    // === 5-SECOND SILENT BACKGROUND AUTO-SYNC (RACE-CONDITION SAFE) ===
     async function silentBackgroundSync() {
       if (isAutoSyncing) return;
       if (!AUTH.user || !AUTH.pin) return;
       if (document.getElementById('loginOverlay').style.display !== 'none') return;
       if (document.visibilityState !== 'visible') return;
       if (PENDING_SAVES > 0) return;
+      if (Date.now() - LAST_ACTION_AT < 6000) return;
 
       const tag = (document.activeElement && document.activeElement.tagName) || '';
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
       if (document.getElementById('prepCardOverlay').classList.contains('open')) return;
       if (document.getElementById('waModalOverlay').classList.contains('open')) return;
 
+      const myVersion = DATA_VERSION;
       isAutoSyncing = true;
       try {
         const res = await loadAllData();
+        if (myVersion !== DATA_VERSION || PENDING_SAVES > 0) return;
         if (res.ok) {
           const activeView = document.querySelector('.view.active');
           const currentId = activeView ? activeView.id.replace('view-', '') : 'overview';
