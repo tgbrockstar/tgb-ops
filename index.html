@@ -541,6 +541,7 @@
     let UNDO_ACTION = null, undoTimer = null;
     let COLLAPSED_SECTIONS = {};
     let stepTimerInterval = null, stepTimerSeconds = 0, stepTimerInitial = 0;
+    let autoSyncTimer = null, isAutoSyncing = false;
 
     function esc(s){ return String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
     function parseParNumber(v) {
@@ -657,6 +658,7 @@
     ['click','touchstart','keydown'].forEach(ev=>document.addEventListener(ev,resetAutoLock,{passive:true}));
     function lockAppScreen(){
       clearTimeout(autoLockTimer);
+      clearInterval(autoSyncTimer);
       closePrepCard();
       sessionStorage.removeItem('tgb_session');
       AUTH={user:'',pin:'',name:'',role:'',allowedTabs:[],isOwner:false,canOrder:false,lat:'',lng:''};
@@ -671,6 +673,9 @@
         document.body.offsetHeight;
         document.body.style.display = '';
         resetAutoLock();
+        if (typeof silentBackgroundSync === 'function') {
+          silentBackgroundSync();
+        }
       }
     });
 
@@ -706,6 +711,7 @@
         document.getElementById('loginOverlay').style.display='none';
         document.getElementById('loginErr').textContent='';
         resetAutoLock();
+        startAutoSync();
         switchView('overview');
       } else {
         document.getElementById('loginErr').textContent=res.error||'Access Denied';
@@ -1594,6 +1600,7 @@
           document.getElementById('loginOverlay').style.display = 'none';
           document.getElementById('loginErr').textContent = '';
           resetAutoLock();
+          startAutoSync();
           switchView('overview');
         } else {
           document.getElementById('loginErr').textContent = res.error || 'Access Denied';
@@ -1601,6 +1608,52 @@
       } catch (e) {
         document.getElementById('loginErr').textContent = 'Biometric unlock cancelled.';
       }
+    }
+
+    // === 5-SECOND SILENT BACKGROUND AUTO-SYNC ===
+    async function silentBackgroundSync() {
+      if (isAutoSyncing) return;
+      if (!AUTH.user || !AUTH.pin) return;
+      if (document.getElementById('loginOverlay').style.display !== 'none') return;
+      if (document.visibilityState !== 'visible') return;
+      if (PENDING_SAVES > 0) return;
+
+      const tag = (document.activeElement && document.activeElement.tagName) || '';
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      if (document.getElementById('prepCardOverlay').classList.contains('open')) return;
+      if (document.getElementById('waModalOverlay').classList.contains('open')) return;
+
+      isAutoSyncing = true;
+      try {
+        const res = await loadAllData();
+        if (res.ok) {
+          const activeView = document.querySelector('.view.active');
+          const currentId = activeView ? activeView.id.replace('view-', '') : 'overview';
+
+          if (currentId === 'prep') {
+            renderPrepList();
+            loadShiftNote();
+          } else if (currentId === 'inventory') {
+            if (SELECTED_GROUP && document.getElementById('invTableWrap').style.display !== 'none') {
+              renderInventoryTable();
+            } else {
+              openInventoryGroups();
+            }
+          } else if (currentId === 'ordering') {
+            renderSupplierGroups();
+          } else if (currentId === 'batch_prep') {
+            renderRecipes();
+          }
+        }
+      } catch (e) {
+      } finally {
+        isAutoSyncing = false;
+      }
+    }
+
+    function startAutoSync() {
+      clearInterval(autoSyncTimer);
+      autoSyncTimer = setInterval(silentBackgroundSync, 5000);
     }
 
     document.addEventListener('DOMContentLoaded', async () => {
@@ -1629,6 +1682,7 @@
             if (res.ok) {
               document.getElementById('loginOverlay').style.display = 'none';
               resetAutoLock();
+              startAutoSync();
               return;
             }
           }
