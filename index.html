@@ -16,14 +16,12 @@
     * { box-sizing:border-box; margin:0; padding:0; }
     body { font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); min-height:100vh; font-size:15px; padding-bottom:70px; }
 
-    /* STATIC HIGH-CONTRAST PRIORITY ALERTS */
     .row-out { background:rgba(255,59,63,0.16) !important; border-left:5px solid var(--red) !important; }
     .row-low { background:rgba(241,90,36,0.10) !important; border-left:5px solid var(--accent) !important; }
     .row-done { opacity:0.62; background:rgba(53,184,90,0.06) !important; border-left:5px solid var(--green) !important; }
     .blink-oos { background:rgba(255,59,63,0.20); border-left:4px solid var(--red) !important; }
     .blink-low24 { background:rgba(241,90,36,0.14); border-left:4px solid var(--accent) !important; }
 
-    /* OVERSIZED TABLET-FRIENDLY BUTTONS */
     .btn { background:var(--accent); color:#fff; border:none; border-radius:10px; padding:12px 16px; font-size:0.95rem; font-weight:700; cursor:pointer; touch-action:manipulation; min-height:46px; display:inline-flex; align-items:center; justify-content:center; gap:6px; }
     .btn:hover { background:var(--accent-hover); }
     .btn-sm { padding:9px 13px; font-size:0.84rem; border-radius:8px; min-height:42px; }
@@ -39,7 +37,6 @@
     main { padding:14px 16px; max-width:1400px; margin:0 auto; }
     .view { display:none; } .view.active { display:block; }
 
-    /* COMPACT ONE-ROW TILES */
     .tile-grid { display:flex; flex-wrap:nowrap; gap:10px; overflow-x:auto; padding-bottom:6px; margin-bottom:14px; }
     .ops-tile { position:relative; flex:1 0 112px; min-width:108px; background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:14px 8px; text-align:center; cursor:pointer; user-select:none; }
     .ops-tile:hover { background:var(--surface-2); border-color:var(--accent); }
@@ -52,7 +49,6 @@
     .tile-badge.high { background:var(--red); color:#fff; }
     .tile-badge.low { background:var(--accent); color:#fff; }
 
-    /* PREP KPIs */
     .prep-kpis { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-bottom:10px; }
     .prep-kpi { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:12px; text-align:center; }
     .prep-kpi .num { font-size:1.8rem; font-weight:900; color:var(--accent); }
@@ -62,12 +58,10 @@
     .progress-track { width:100%; height:12px; background:#222; border-radius:999px; overflow:hidden; margin-bottom:12px; border:1px solid var(--border); }
     .progress-fill { height:100%; background:var(--green); width:0%; transition:width 0.2s ease; }
 
-    /* FILTER PILLS */
     .pill-row { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px; align-items:center; }
     .pill-btn { background:var(--surface-2); color:#fff; border:1px solid var(--border); border-radius:999px; padding:10px 18px; font-size:0.88rem; font-weight:800; cursor:pointer; min-height:46px; }
     .pill-btn.active { background:var(--accent); border-color:var(--accent); color:#fff; }
 
-    /* COLLAPSIBLE STATION HEADERS */
     .station-hdr { background:#121212; border:1px solid var(--border); border-radius:10px; padding:11px 14px; margin:12px 0 6px; display:flex; justify-content:space-between; align-items:center; cursor:pointer; user-select:none; }
     .station-hdr strong { color:var(--accent); font-size:0.92rem; text-transform:uppercase; letter-spacing:0.4px; }
 
@@ -85,7 +79,6 @@
     .badge-loc { background:#252525; color:#fff; border:1px solid #3f3f3f; }
     .stamp { color:var(--muted); font-size:0.78rem; margin-bottom:10px; }
 
-    /* PIN PAD */
     .pin-dots { display:flex; justify-content:center; gap:14px; margin:14px 0 18px; }
     .pin-dot { width:15px; height:15px; border-radius:50%; border:2px solid #555; }
     .pin-dot.filled { background:var(--accent); border-color:var(--accent); }
@@ -102,7 +95,6 @@
     .step-row.done { opacity:0.48; }
     .step-row.done span { text-decoration:line-through; color:var(--muted); }
 
-    /* OVERLAYS & UNDO TOAST */
     #prepCardOverlay, #waModalOverlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.93); z-index:200; overflow-y:auto; padding:16px; align-items:center; justify-content:center; }
     #prepCardOverlay.open { display:block; }
     #waModalOverlay.open { display:flex; }
@@ -124,6 +116,10 @@
       <h2 style="color:#F15A24;font-size:1.5rem;font-weight:900;margin-bottom:4px;">TGB OPS</h2>
       <p style="color:#B0B0B0;font-size:0.84rem;margin-bottom:12px;">Enter User ID &amp; 4-Digit PIN</p>
       <input id="loginUser" type="text" placeholder="User ID" autocomplete="username" style="width:100%;padding:12px;text-align:center;font-size:1rem;">
+      <label style="display:flex;align-items:center;justify-content:center;gap:8px;color:#B0B0B0;font-size:0.82rem;margin:8px 0 4px;cursor:pointer;">
+        <input id="saveUserCheck" type="checkbox" style="width:16px;height:16px;accent-color:#F15A24;">
+        Remember my User ID on this device
+      </label>
       <input id="loginPin" type="hidden" value="">
       <div class="pin-dots" id="pinDots"><div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div></div>
       <div class="pin-pad">
@@ -204,7 +200,7 @@
       </div>
     </section>
 
-    <!-- MORNING PREP (PRIORITY OUT -> LOW -> DONE AT BOTTOM) -->
+    <!-- MORNING PREP -->
     <section id="view-prep" class="view">
       <div class="prep-kpis">
         <div class="prep-kpi out"><div class="num" id="kpiPrepOut">0</div><div class="lbl">Out (Priority)</div></div>
@@ -213,18 +209,16 @@
         <div class="prep-kpi"><div class="num" id="kpiPrepTotal">0</div><div class="lbl">Total</div></div>
       </div>
       <div class="progress-track"><div class="progress-fill" id="prepProgressFill"></div></div>
-
       <div class="pill-row">
         <button class="pill-btn active" id="btnPrepNeed" onclick="openPrepView('need')">Need Prep Only</button>
         <button class="pill-btn" id="btnPrepAll" onclick="openPrepView('all')">All Items</button>
         <span class="badge badge-loc" id="prepDayBadge">Today</span>
       </div>
       <div class="stamp" id="prepLastStamp"></div>
-
       <div id="prepSectionsWrap"></div>
     </section>
 
-    <!-- BATCH PREP (STATION PILLS + LAST MADE + SCALED CARDS) -->
+    <!-- BATCH PREP -->
     <section id="view-batch_prep" class="view">
       <div class="pill-row" id="stationPills"></div>
       <div class="toolbar">
@@ -246,14 +240,14 @@
       </div>
     </section>
 
-    <!-- ALL-IN-ONE ORDERING -->
+    <!-- MOBILE-FIRST ONE-LINE ORDERING -->
     <section id="view-ordering" class="view">
-      <h3 style="color:var(--accent);margin-bottom:8px;">Needs to Order (Grouped by Supplier)</h3>
+      <h3 style="color:var(--accent);margin-bottom:8px;font-size:1rem;">Ordering (One-Line Mobile View)</h3>
       <div id="ordSupplierGroups"></div>
-      <h3 style="color:var(--green);margin:18px 0 8px;">In Order / On the Way</h3>
-      <div class="card">
-        <table>
-          <thead><tr><th>Ordered</th><th>Supplier</th><th>Item</th><th>Qty</th><th>Mark Delivery</th></tr></thead>
+      <h3 style="color:var(--green);margin:14px 0 8px;font-size:0.95rem;">In Order / On the Way</h3>
+      <div class="card" style="padding:8px;">
+        <table style="font-size:0.8rem;">
+          <thead><tr><th style="padding:6px 4px;">Time</th><th style="padding:6px 4px;">Supplier</th><th style="padding:6px 4px;">Item</th><th style="padding:6px 4px;">Qty</th><th style="padding:6px 4px;">Delivery</th></tr></thead>
           <tbody id="ordWayBody"></tbody>
         </table>
       </div>
@@ -332,719 +326,4 @@
         <h3 style="color:var(--accent);margin-bottom:10px;">Add Supplier</h3>
         <div class="toolbar"><input id="sName" placeholder="Supplier"><input id="sContact" placeholder="Contact"><input id="sWa" placeholder="Phone / WhatsApp"><input id="sEmail" placeholder="Email"><input id="sDays" placeholder="Order days"><input id="sNotes" placeholder="Notes"><button class="btn" onclick="saveSupplier()">Save Supplier</button></div>
       </div>
-      <div class="card"><h3 style="color:var(--accent);margin-bottom:10px;">Inventory Movement Log (Owner Only)</h3><table><thead><tr><th>Time</th><th>Item</th><th>Old</th><th>New</th><th>Change</th><th>Reason</th><th>By</th></tr></thead><tbody id="invMoveBody"></tbody></table></div>
-      <div class="card"><h3 style="color:var(--accent);margin-bottom:10px;">Prep Done Logs</h3><table><thead><tr><th>Time</th><th>Item</th><th>By</th><th>Action</th></tr></thead><tbody id="prepLogsBody"></tbody></table></div>
-      <div class="card"><h3 style="color:var(--accent);margin-bottom:10px;">Checklist Logs</h3><table><thead><tr><th>Time</th><th>List</th><th>Staff</th><th>Done</th></tr></thead><tbody id="clLogsBody"></tbody></table></div>
-      <div class="card"><h3 style="color:var(--accent);margin-bottom:10px;">Recent Login Activity</h3><table><thead><tr><th>Time</th><th>Staff</th><th>Status</th><th>Details</th></tr></thead><tbody id="loginLogsBody"></tbody></table></div>
-    </section>
-  </main>
-
-  <script>
-    const SHEET_API_URL = 'https://script.google.com/macros/s/AKfycbwi3yZ9tcrXfp4ySO9e1BT9fpQVNoHsA6Lnmxlz0nEs20TH85yI0NcwooUUUtb0BmoI/exec';
-    const ALL_TABS = ['prep','inventory','ordering','checklists','credits','bulletins','batch_prep'];
-    const INV_GROUPS = ['Daily','Weekly','Spices & Sauces','Costco','Sysco'];
-    const INV_LOCS = ['Walk-in Cooler','Freezer','Front Dry Storage','Back Dry Storage','Kitchen'];
-    const ORDER_UNITS = ['Case','Box','Pack','Unit','Bag','Bottle','Container','Carton','Tub','Each','Other'];
-
-    let AUTH = { user:'', pin:'', name:'', role:'', allowedTabs:[], isOwner:false, canOrder:false, lat:'', lng:'' };
-    let DATA = { prepList:[], inventory:[], suppliers:[], orders:[], checklists:[], credits:[], bulletins:[], acks:[], recipes:[], personalRecipes:[], itemPrices:[], inventoryMovements:[], staffAll:[], loginLogs:[], checklistLogs:[], prepLogs:[] };
-    let TEMP_SUPPLIER_OVERRIDES = {};
-    let PENDING_WA_ORDER = null;
-    let BUSY_IDS = new Set();
-    let SELECTED_GROUP = '', SELECTED_CL = '', PREP_MODE = 'need', SELECTED_STATION = 'All', CURRENT_RECIPE = null, BATCH_SCALE = 1, wakeLock = null, autoLockTimer = null;
-    let LAST_PREP_UPDATE = { by:'', time:'' };
-    let UNDO_ACTION = null, undoTimer = null;
-    let COLLAPSED_SECTIONS = {};
-    let stepTimerInterval = null, stepTimerSeconds = 0;
-
-    function esc(s){ return String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
-    function parseParNumber(v) {
-      const s = String(v ?? '').toLowerCase().trim();
-      if (!s) return 0;
-      const mixed = s.match(/(\d+)\s+(\d+)\/(\d+)/);
-      if (mixed) return parseFloat(mixed[1]) + (parseFloat(mixed[2]) / parseFloat(mixed[3]));
-      const frac = s.match(/(\d+)\/(\d+)/);
-      if (frac) return parseFloat(frac[1]) / parseFloat(frac[2]);
-      const dec = s.match(/-?\d*\.?\d+/);
-      if (dec && dec[0] !== '' && dec[0] !== '.') return parseFloat(dec[0]);
-      if (s.includes('three quarter') || s.includes('three-quarter')) return 0.75;
-      if (s.includes('half')) return 0.5;
-      if (s.includes('quarter')) return 0.25;
-      if (s.includes('two')) return 2;
-      if (s.includes('three')) return 3;
-      if (s.includes('one') || s.includes('full') || s.includes('single') || /^a\s+/.test(s)) return 1;
-      return 0;
-    }
-    function num(v){ return parseParNumber(v); }
-    function todayParCol(){ return ['Par Sun','Par Mon','Par Tue','Par Wed','Par Thu','Par Fri','Par Sat'][new Date().getDay()]; }
-    function nowTimeShort(){ return new Date().toLocaleTimeString([], {hour:'numeric', minute:'2-digit'}); }
-    function switchView(name){ document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id==='view-'+name)); document.getElementById('btnBackHome').style.display=name==='overview'?'none':'inline-block'; }
-
-    function showUndoToast(msg, undoFn){
-      UNDO_ACTION = undoFn;
-      document.getElementById('undoToastMsg').textContent = msg;
-      const t = document.getElementById('undoToast');
-      t.classList.add('show');
-      clearTimeout(undoTimer);
-      undoTimer = setTimeout(()=>{ t.classList.remove('show'); UNDO_ACTION = null; }, 4000);
-    }
-    function triggerUndoToast(){
-      if(UNDO_ACTION){ UNDO_ACTION(); UNDO_ACTION = null; }
-      document.getElementById('undoToast').classList.remove('show');
-      clearTimeout(undoTimer);
-    }
-
-    function isLow24h(item){ const ls=item['Low Since']; if(!ls) return false; const t=Date.parse(ls); return !isNaN(t)&&(Date.now()-t)>=86400000; }
-    function resetAutoLock(){ if(document.getElementById('loginOverlay').style.display==='none'&&!wakeLock){ clearTimeout(autoLockTimer); autoLockTimer=setTimeout(lockAppScreen,150000); } }
-    ['click','touchstart','keydown'].forEach(ev=>document.addEventListener(ev,resetAutoLock,{passive:true}));
-    function lockAppScreen(){ clearTimeout(autoLockTimer); closePrepCard(); AUTH={user:'',pin:'',name:'',role:'',allowedTabs:[],isOwner:false,canOrder:false,lat:'',lng:''}; clearPin(); document.getElementById('loginOverlay').style.display='flex'; }
-    function getLocationCoords(){ return new Promise(r=>{ if(!navigator.geolocation) return r(null); navigator.geolocation.getCurrentPosition(p=>r({lat:p.coords.latitude,lng:p.coords.longitude}),()=>r(null),{enableHighAccuracy:true,timeout:7000,maximumAge:60000}); }); }
-
-    function tapPinDigit(d) {
-      const p = document.getElementById('loginPin');
-      if (!p || p.value.length >= 4) return;
-      p.value += String(d);
-      document.querySelectorAll('.pin-dot').forEach((dot, i) => dot.classList.toggle('filled', i < p.value.length));
-      if (p.value.length === 4) setTimeout(doLogin, 120);
-    }
-    function clearPin() {
-      const p = document.getElementById('loginPin');
-      if (p) p.value = '';
-      document.querySelectorAll('.pin-dot').forEach(dot => dot.classList.remove('filled'));
-    }
-    function backPin() {
-      const p = document.getElementById('loginPin');
-      if (p) p.value = p.value.slice(0, -1);
-      document.querySelectorAll('.pin-dot').forEach((dot, i) => dot.classList.toggle('filled', i < p.value.length));
-    }
-
-    async function doLogin(){
-      const u=document.getElementById('loginUser').value.trim(), p=document.getElementById('loginPin').value;
-      if(!u||p.length<4){ document.getElementById('loginErr').textContent='Enter User ID & 4-digit PIN.'; return; }
-      AUTH.user=u; AUTH.pin=p; document.getElementById('loginErr').textContent='Checking...';
-      const coords=await getLocationCoords(); AUTH.lat=coords?coords.lat:''; AUTH.lng=coords?coords.lng:'';
-      const res=await loadAllData();
-      if(res.ok){ document.getElementById('loginOverlay').style.display='none'; document.getElementById('loginErr').textContent=''; resetAutoLock(); switchView('overview'); }
-      else{ document.getElementById('loginErr').textContent=res.error||'Access Denied'; clearPin(); }
-    }
-
-    async function refreshAppData() {
-      const btn = document.getElementById('btnRefresh');
-      if (btn) { btn.disabled = true; btn.textContent = '↻ ...'; }
-      const activeView = document.querySelector('.view.active');
-      const currentId = activeView ? activeView.id.replace('view-', '') : 'overview';
-      const res = await loadAllData();
-      if (res.ok) {
-        if (currentId === 'prep') renderPrepList();
-        else if (currentId === 'batch_prep') renderRecipes();
-        else if (currentId === 'inventory' && SELECTED_GROUP) openInventoryGroup(SELECTED_GROUP);
-        else if (currentId === 'ordering') openOrderingAllInOne();
-        else if (currentId === 'checklists' && SELECTED_CL) openChecklistType(SELECTED_CL);
-      }
-      if (btn) { btn.disabled = false; btn.textContent = '↻ Refresh'; }
-    }
-
-    async function loadAllData(){
-      try{
-        const url=`${SHEET_API_URL}?user=${encodeURIComponent(AUTH.user)}&pin=${encodeURIComponent(AUTH.pin)}&lat=${encodeURIComponent(AUTH.lat||'')}&lng=${encodeURIComponent(AUTH.lng||'')}`;
-        const j=await (await fetch(url)).json();
-        if(!j.ok) return {ok:false,error:j.error||'Access Denied'};
-        AUTH=Object.assign(AUTH,j.staff); DATA=j;
-        const todayKey = new Date().toISOString().slice(0, 10);
-        if (localStorage.getItem('tgb_prep_date') !== todayKey) {
-          localStorage.setItem('tgb_prep_date', todayKey);
-          LAST_PREP_UPDATE = { by: '', time: '' };
-          (DATA.prepList || []).forEach(p => {
-            delete p._localStatus;
-            delete p._prevStatus;
-            delete p._doneTime;
-            delete p._doneBy;
-          });
-        }
-        document.getElementById('staffBadge').textContent=AUTH.name;
-        ALL_TABS.forEach(t=>{ const el=document.getElementById('tile-'+t); if(el) el.style.display=(AUTH.isOwner||AUTH.allowedTabs.includes(t)||(t==='ordering'&&AUTH.canOrder))?'block':'none'; });
-        document.getElementById('tile-settings').style.display=AUTH.isOwner?'block':'none';
-        document.getElementById('tile-personal_recipes').style.display=AUTH.isOwner?'block':'none';
-        renderCredits(); renderBulletins(); renderRecipes(); renderPersonalRecipes(); renderAdminPerms(); renderItemPrices(); renderLogs(); updateBadges();
-        return {ok:true};
-      }catch(e){ return {ok:false,error:'Connection error.'}; }
-    }
-
-    function postBg(payload){
-      payload.user=AUTH.user; payload.pin=AUTH.pin;
-      return fetch(SHEET_API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)}).then(r=>r.json()).catch(()=>({ok:false}));
-    }
-
-    // === SMART MORNING PREP STATUS & BATCH LOGIC ===
-        function getPrepStatus(p){
-      const parCol = todayParCol(), parVal = num(p[parCol]), rawLeft = p['Left now'], leftVal = num(rawLeft);
-      if(p._localStatus) return p._localStatus;
-      if(parVal <= 0) return 'good';
-      if(rawLeft === '' || rawLeft === null || rawLeft === undefined) return 'uncounted';
-      if(leftVal <= 0) return 'out';
-      if(leftVal < parVal) return 'low';
-      return 'good';
-    }
-
-    function getParDisplay(p){
-      const parCol = todayParCol();
-      const raw = String(p[parCol] ?? '').trim();
-      const unit = String(p['Unit'] || '').trim();
-      if(!raw) return '—';
-      return unit && !raw.toLowerCase().includes(unit.toLowerCase()) ? `${raw} ${unit}` : raw;
-    }
-    
-        function updateBadges(){
-      let outCnt=0, lowCnt=0, uncountedCnt=0, doneCnt=0, totalCnt=0;
-      (DATA.prepList||[]).forEach(p=>{
-        if(num(p[todayParCol()]) <= 0 && !p._localStatus) return;
-        totalCnt++;
-        const st = getPrepStatus(p);
-        if(st==='out') outCnt++;
-        else if(st==='low') lowCnt++;
-        else if(st==='uncounted') uncountedCnt++;
-        else doneCnt++;
-      });
-      const remPrep = outCnt + lowCnt + uncountedCnt;
-      document.getElementById('kpiPrepOut').textContent=outCnt;
-      document.getElementById('kpiPrepLow').textContent=lowCnt;
-      document.getElementById('kpiPrepDone').textContent=doneCnt;
-      document.getElementById('kpiPrepTotal').textContent=totalCnt;
-      document.getElementById('prepProgressFill').style.width=(totalCnt>0?Math.round((doneCnt/totalCnt)*100):0)+'%';
-
-      const lowInv=(DATA.inventory||[]).filter(i=>num(i['Par'])>0&&num(i['On hand'])<num(i['Par'])).length;
-      const way=(DATA.orders||[]).filter(o=>o['Arrived qty']===''||o['Arrived qty']===null||o['Arrived qty']===undefined).length;
-      const openCr=(DATA.credits||[]).filter(c=>String(c['status']||'Open').toLowerCase()==='open').length;
-      const unread=(DATA.bulletins||[]).filter(b=>String(b['Active']||'Yes').toLowerCase()!=='no'&&!DATA.acks.some(a=>a['Bulletin ID']===b['ID']&&a['Staff Name']===AUTH.name)).length;
-
-      const setB=(id,n)=>{ const el=document.getElementById(id); if(el){ el.textContent=n; el.classList.toggle('show',n>0);} };
-      setB('badge-prep-todo',remPrep);
-      document.getElementById('sub-prep-todo').textContent = remPrep>0 ? `${outCnt} out • ${lowCnt} low • ${uncountedCnt} left` : 'All done';
-      setB('badge-inventory',lowInv); setB('badge-ordering',lowInv+way); setB('badge-credits',openCr); setB('badge-bulletins',unread);
-    }
-
-
-    function findRecipe(prepRow){
-      const rName=String(prepRow['Recipe Name']||prepRow['Prep item']||'').trim().toLowerCase();
-      return (DATA.recipes||[]).find(r=>String(r['Recipe Name']||'').trim().toLowerCase()===rName)
-        || (DATA.recipes||[]).find(r=>rName && String(r['Recipe Name']||'').toLowerCase().includes(rName)) || null;
-    }
-
-    function openPrepView(mode){
-      PREP_MODE = mode;
-      switchView('prep');
-      document.getElementById('btnPrepNeed').classList.toggle('active', mode==='need');
-      document.getElementById('btnPrepAll').classList.toggle('active', mode==='all');
-      renderPrepList();
-    }
-
-    function toggleSection(sec){
-      COLLAPSED_SECTIONS[sec] = !COLLAPSED_SECTIONS[sec];
-      renderPrepList();
-    }
-
-        function renderPrepList(){
-      document.getElementById('prepDayBadge').textContent = 'Today: ' + todayParCol();
-      document.getElementById('prepLastStamp').textContent = LAST_PREP_UPDATE.by
-        ? `Last updated by ${LAST_PREP_UPDATE.by} at ${LAST_PREP_UPDATE.time}`
-        : 'Tap Out, Low, or Done to count each item.';
-
-      const filtered = (DATA.prepList||[]).filter(p=>{
-        const st = getPrepStatus(p);
-        return PREP_MODE==='all' ? true : (st==='out' || st==='low' || st==='uncounted');
-      });
-      const rank = { out: 1, low: 2, uncounted: 3, good: 4 };
-      const sections = [...new Set(filtered.map(p => String(p['Section'] || p['Category'] || 'General').trim()))];
-
-      document.getElementById('prepSectionsWrap').innerHTML = sections.map(sec => {
-        const items = filtered.filter(p => String(p['Section'] || p['Category'] || 'General').trim() === sec)
-          .sort((a,b) => rank[getPrepStatus(a)] - rank[getPrepStatus(b)]);
-        const outCount = items.filter(x => getPrepStatus(x)==='out').length;
-        const lowCount = items.filter(x => getPrepStatus(x)==='low').length;
-        const unCount = items.filter(x => getPrepStatus(x)==='uncounted').length;
-        const collapsed = Boolean(COLLAPSED_SECTIONS[sec]);
-
-        return `
-          <div class="station-hdr" onclick="toggleSection('${esc(sec)}')">
-            <strong>${collapsed ? '▸' : '▾'} ${esc(sec)}</strong>
-            <span style="font-size:0.78rem;color:var(--muted);">
-              ${outCount>0 ? `<span class="badge badge-oos">${outCount} Out</span> ` : ''}
-              ${lowCount>0 ? `<span class="badge badge-need">${lowCount} Low</span> ` : ''}
-              ${unCount>0 ? `<span class="badge badge-loc">${unCount} Uncounted</span> ` : ''}
-              ${items.length} item(s)
-            </span>
-          </div>
-          ${collapsed ? '' : `
-          <div class="card" style="padding:8px 10px;">
-            <table><tbody>
-              ${items.map(p => {
-                const st = getPrepStatus(p);
-                const rowCls = st==='out' ? 'row-out' : (st==='low' ? 'row-low' : (st==='good' ? 'row-done' : ''));
-                const parDisp = getParDisplay(p), sugBatch = getSuggestedBatch(p, st), rec = findRecipe(p);
-                const doneTime = p._doneTime ? `<div style="font-size:0.75rem;color:var(--green);margin-top:3px;">✓ Done ${esc(p._doneTime)}${p._doneBy ? ' by '+esc(p._doneBy) : ''}</div>` : '';
-                const sugBadge = st==='out'
-                  ? `<span class="badge badge-oos">OUT • On the Fly — Make ${sugBatch} batch${sugBatch>1?'es':''}</span>`
-                  : st==='low'
-                    ? `<span class="badge badge-need">LOW — Make ${sugBatch} batch${sugBatch>1?'es':''}</span>`
-                    : st==='uncounted'
-                      ? `<span class="badge badge-loc">NOT COUNTED YET</span>`
-                      : `<span class="badge badge-ok">GOOD</span>`;
-                return `<tr class="${rowCls}">
-                  <td>
-                    <strong style="font-size:1rem;">${esc(p['Prep item'])}</strong>
-                    <div style="font-size:0.8rem;color:var(--muted);margin-top:3px;">Par: <strong>${esc(parDisp)}</strong></div>
-                    <div style="margin-top:5px;">${sugBadge}</div>${doneTime}
-                  </td>
-                  <td style="text-align:right;white-space:nowrap;">
-                    <div style="display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap;">
-                      
-                      <button class="btn btn-touch ${st==='out'?'btn-danger':'btn-outline'}" onclick="setPrepTriStatus(${p.id},'out')">Out</button>
-                      <button class="btn btn-touch ${st==='low'?'':'btn-outline'}" style="${st==='low'?'background:var(--accent);':''}" onclick="setPrepTriStatus(${p.id},'low')">Low</button>
-                      <button class="btn btn-touch ${st==='good'?'btn-success':'btn-outline'}" onclick="setPrepTriStatus(${p.id},'good')">${st==='good'?'✓ Done':'Done'}</button>
-                      ${st==='good' ? `<button class="btn btn-sm btn-outline" onclick="setPrepTriStatus(${p.id},'${p._prevStatus||'uncounted'}')">Undo</button>` : ''}
-                    </div>
-                  </td>
-                </tr>`;
-              }).join('')}
-            </tbody></table>
-          </div>`}
-        `;
-      }).join('') || `<div class="card" style="color:var(--muted);text-align:center;padding:24px;">All prep items are marked Good!</div>`;
-    }
-
-
-    function setPrepTriStatus(id, newStatus){
-      if(BUSY_IDS.has('p'+id)) return;
-      const p = (DATA.prepList||[]).find(x => x.id === id);
-      if(!p) return;
-      const prevStatus = getPrepStatus(p);
-      const prevLeft = p['Left now'];
-      const prevDoneTime = p._doneTime;
-      const prevDoneBy = p._doneBy;
-      const parVal = Math.max(1, num(p[todayParCol()]));
-
-      p._prevStatus = prevStatus;
-      p._localStatus = newStatus;
-      LAST_PREP_UPDATE = { by: AUTH.name, time: nowTimeShort() };
-
-      let targetLeft = 0;
-      if(newStatus === 'out'){ targetLeft = 0; p._doneTime=''; p._doneBy=''; }
-      else if(newStatus === 'low'){ targetLeft = Math.max(0.5, parVal - 1); if(targetLeft >= parVal) targetLeft = 0.5; p._doneTime=''; p._doneBy=''; }
-      else { targetLeft = parVal; p._doneTime = nowTimeShort(); p._doneBy = AUTH.name; }
-      p['Left now'] = targetLeft;
-
-      renderPrepList();
-      updateBadges();
-
-      showUndoToast(`${p['Prep item']} marked ${newStatus==='good'?'Done':newStatus.toUpperCase()}`, ()=>{
-        p._localStatus = prevStatus; p['Left now'] = prevLeft; p._doneTime = prevDoneTime; p._doneBy = prevDoneBy;
-        renderPrepList(); updateBadges();
-        postBg({ action:'updatePrepStatus', rowIndex:id, leftNow:prevLeft });
-      });
-
-      BUSY_IDS.add('p'+id);
-      const action = newStatus==='good' ? 'markPrepDone' : 'updatePrepStatus';
-      postBg({ action, rowIndex:id, leftNow:targetLeft, par:parVal, itemName:p['Prep item'] })
-        .finally(()=>BUSY_IDS.delete('p'+id));
-    }
-
-    // === BATCH PREP (STATION PILLS + LAST MADE + UNIT PROMOTION + TIMER) ===
-    function renderStationPills(){
-      const stations = ['All', ...new Set((DATA.recipes||[]).map(r=>String(r['Station']||'General').trim()).filter(Boolean))];
-      document.getElementById('stationPills').innerHTML = stations.map(st =>
-        `<button class="pill-btn ${SELECTED_STATION===st?'active':''}" onclick="SELECTED_STATION='${esc(st).replace(/'/g,"\\'")}';renderRecipes();">${esc(st)}</button>`
-      ).join('');
-    }
-    function getLastMadeLabel(recName){
-      const target = String(recName||'').trim().toLowerCase();
-      const log = (DATA.prepLogs||[]).find(l => String(l['Prep Item']||'').trim().toLowerCase() === target);
-      return log ? `Last made: ${log['Timestamp']}` : '';
-    }
-    function renderRecipes(){
-      renderStationPills();
-      const q=(document.getElementById('recSearch').value||'').toLowerCase();
-      const rows = (DATA.recipes||[]).filter(r =>
-        (SELECTED_STATION==='All' || String(r['Station']||'General').trim()===SELECTED_STATION) &&
-        (!q || String(r['Recipe Name']).toLowerCase().includes(q))
-      );
-      document.getElementById('recipeList').innerHTML = rows.map(r => {
-        const last = getLastMadeLabel(r['Recipe Name']);
-        return `<div class="step-row" onclick="openPrepCard(${r.id}, 1)">
-          <div>
-            <strong style="font-size:1rem;">${esc(r['Recipe Name'])}</strong>
-            ${last ? `<div style="font-size:0.76rem;color:var(--green);margin-top:2px;">${esc(last)}</div>` : ''}
-          </div>
-          <span style="color:var(--muted);margin-left:auto;font-size:0.84rem;">${esc(r['Station'])}</span>
-        </div>`;
-      }).join('') || '<p style="color:var(--muted);padding:12px;">No recipes match.</p>';
-    }
-
-    async function openPrepCard(id, suggestedScale){
-      CURRENT_RECIPE = DATA.recipes.find(x=>x.id===id);
-      if(!CURRENT_RECIPE) return;
-      BATCH_SCALE = suggestedScale && suggestedScale > 0 ? suggestedScale : 1;
-      document.getElementById('prepCardOverlay').classList.add('open');
-      if('wakeLock' in navigator){ try{ wakeLock = await navigator.wakeLock.request('screen'); }catch(e){} }
-      renderPrepCardContent();
-    }
-    function closePrepCard(){
-      document.getElementById('prepCardOverlay').classList.remove('open');
-      if(wakeLock){ try{ wakeLock.release(); }catch(e){} wakeLock=null; resetAutoLock(); }
-    }
-
-    function normalizeFractions(str) {
-      return String(str || '')
-        .replace(/½/g, ' 1/2').replace(/¼/g, ' 1/4').replace(/¾/g, ' 3/4')
-        .replace(/⅓/g, ' 1/3').replace(/⅔/g, ' 2/3').replace(/⅛/g, ' 1/8')
-        .replace(/\s+/g, ' ').trim();
-    }
-    function parseQtyValue(raw) {
-      const s = String(raw).trim();
-      if (s.includes(' ') && s.includes('/')) {
-        const [w, f] = s.split(/\s+/); const [n, d] = f.split('/');
-        return parseFloat(w) + (parseFloat(n) / parseFloat(d));
-      }
-      if (s.includes('/')) { const [n, d] = s.split('/'); return parseFloat(n) / parseFloat(d); }
-      return parseFloat(s);
-    }
-    function formatKitchenQty(val) {
-      const whole = Math.floor(val + 1e-6), rem = val - whole;
-      if (rem < 0.03) return String(whole);
-      if (rem > 0.97) return String(whole + 1);
-      const fracs = [[0.25, '1/4'], [0.333, '1/3'], [0.5, '1/2'], [0.667, '2/3'], [0.75, '3/4']];
-      for (const [dec, label] of fracs) if (Math.abs(rem - dec) < 0.04) return whole > 0 ? `${whole} ${label}` : label;
-      return String(+(val.toFixed(2)));
-    }
-    function formatQtyWithUnitPromotion(scaledVal, unit) {
-      const u = String(unit || '').toLowerCase();
-      if ((u === 'g' || u === 'gm' || u === 'gms' || u === 'gram' || u === 'grams') && scaledVal >= 1000) return `${+(scaledVal / 1000).toFixed(2)} kg`;
-      if ((u === 'ml' || u === 'mls') && scaledVal >= 1000) { const L = +(scaledVal / 1000).toFixed(2); return `${L} ${L === 1 ? 'litre' : 'litres'}`; }
-      if ((u === 'oz' || u === 'ounce' || u === 'ounces') && scaledVal >= 16) { const lb = +(scaledVal / 16).toFixed(2); return `${lb} ${lb === 1 ? 'lb' : 'lbs'}`; }
-      if (u === 'tsp' && scaledVal >= 3) return `${formatKitchenQty(scaledVal / 3)} tbsp`;
-      if (u === 'l' || u === 'litre' || u === 'litres' || u === 'liter' || u === 'liters') { const L = +(scaledVal.toFixed(2)); return `${L} ${L === 1 ? 'litre' : 'litres'}`; }
-      return `${formatKitchenQty(scaledVal)} ${unit}`;
-    }
-    function scaleUnitMatches(text, factor) {
-      if (!text || factor === 1) return String(text || '');
-      return normalizeFractions(text).replace(
-        /(\d+\s+\d+\/\d+|\d+\/\d+|\d+(?:\.\d+)?)\s*(kg|g|gm|gms|gram|grams|mg|lb|lbs|oz|ounce|ounces|l|ml|mls|litre|litres|liter|liters|cup|cups|tbsp|tsp|pcs|pc|piece|pieces|can|cans|pack|packs|bunch|clove|cloves|scoop|scoops|ladle|ladles|pinch|pinches|bag|bags|portion|portions)\b/gi,
-        (full, qty, unit) => { const val = parseQtyValue(qty); return isNaN(val) ? full : formatQtyWithUnitPromotion(val * factor, unit); }
-      );
-    }
-    function scaleIngredientLine(text, factor) {
-      if (!text || factor === 1) return String(text || '');
-      const norm = normalizeFractions(text);
-      const unitRegex = /(\d+\s+\d+\/\d+|\d+\/\d+|\d+(?:\.\d+)?)\s*(kg|g|gm|gms|gram|grams|mg|lb|lbs|oz|ounce|ounces|l|ml|mls|litre|litres|liter|liters|cup|cups|tbsp|tsp|pcs|pc|piece|pieces|can|cans|pack|packs|bunch|clove|cloves|scoop|scoops|ladle|ladles|pinch|pinches|bag|bags|portion|portions)\b/gi;
-      if (unitRegex.test(norm)) return scaleUnitMatches(norm, factor);
-      return norm.replace(/(\d+\s+\d+\/\d+|\d+\/\d+|\d+(?:\.\d+)?)/g, match => {
-        const val = parseQtyValue(match); return isNaN(val) ? match : formatKitchenQty(val * factor);
-      });
-    }
-    function scaleStepLine(text, factor) { return scaleUnitMatches(text, factor); }
-
-    function startStepTimer(mins){
-      stopStepTimer();
-      stepTimerSeconds = Math.round(mins * 60);
-      document.getElementById('activeTimerBar').classList.add('show');
-      const tick = () => {
-        const m = String(Math.floor(stepTimerSeconds/60)).padStart(2,'0');
-        const s = String(stepTimerSeconds%60).padStart(2,'0');
-        document.getElementById('activeTimerText').textContent = `⏱ ${m}:${s}`;
-        if(stepTimerSeconds <= 0){ stopStepTimer(); alert('Timer finished!'); return; }
-        stepTimerSeconds--;
-      };
-      tick();
-      stepTimerInterval = setInterval(tick, 1000);
-    }
-    function stopStepTimer(){
-      clearInterval(stepTimerInterval); stepTimerInterval = null;
-      document.getElementById('activeTimerBar').classList.remove('show');
-    }
-
-    function renderPrepCardContent() {
-      const r = CURRENT_RECIPE; if (!r) return;
-      const scaledYield = scaleIngredientLine(r['Total Yield'] || '—', BATCH_SCALE);
-      const btns = [1, 2, 3, 4].map(f =>
-        `<button class="btn btn-touch ${BATCH_SCALE === f ? '' : 'btn-outline'}" onclick="BATCH_SCALE=${f};renderPrepCardContent();">${f}x</button>`
-      ).join(' ');
-      const wakeBadge = wakeLock ? `<span class="badge badge-ok">☀ Screen Awake</span>` : '';
-      const editBtn = AUTH.isOwner ? `<button class="btn btn-sm btn-outline" onclick="openRecipeEditor(${r.id})">Edit Recipe</button>` : '';
-
-      const ingLines = String(r['Ingredients (Ordered by Steps)'] || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean)
-        .map(l => `<label class="step-row" onclick="this.classList.toggle('done', this.querySelector('input').checked)"><input type="checkbox" style="width:22px;height:22px;accent-color:var(--green);"><span>${esc(scaleIngredientLine(l, BATCH_SCALE))}</span></label>`).join('');
-
-      const stepLines = String(r['Steps'] || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean)
-        .map(l => {
-          const scaled = scaleStepLine(l, BATCH_SCALE);
-          const minMatch = scaled.match(/(\d+)\s*(?:min|mins|minute|minutes)\b/i);
-          const timerBtn = minMatch ? `<button type="button" class="btn btn-sm btn-outline" style="margin-left:auto;min-height:36px;" onclick="event.stopPropagation();event.preventDefault();startStepTimer(${minMatch[1]})">⏱ ${minMatch[1]}m</button>` : '';
-          return `<label class="step-row" onclick="this.classList.toggle('done', this.querySelector('input').checked)"><input type="checkbox" style="width:22px;height:22px;accent-color:var(--green);"><span>${esc(scaled)}</span>${timerBtn}</label>`;
-        }).join('');
-
-      document.getElementById('prepCardContent').innerHTML = `
-        <h2 style="color:var(--accent);font-size:1.55rem;margin-bottom:8px;">${esc(r['Recipe Name'])}</h2>
-        <div class="toolbar">
-          <span style="color:#fff;font-size:1rem;">Yield: <strong>${esc(scaledYield)}</strong>${BATCH_SCALE !== 1 ? ` (${BATCH_SCALE}x)` : ''}</span>
-          ${wakeBadge} ${editBtn}
-        </div>
-        <div class="toolbar">
-          ${btns}
-          <input type="number" step="0.5" min="0.5" placeholder="Custom x" style="width:98px;min-height:48px;" onchange="if(this.value>0){BATCH_SCALE=parseFloat(this.value);renderPrepCardContent();}">
-        </div>
-        <h4 style="color:var(--accent);margin:14px 0 6px;">INGREDIENTS</h4>
-        ${ingLines || '<p style="color:var(--muted);">No ingredients listed.</p>'}
-        <h4 style="color:var(--accent);margin:16px 0 6px;">STEPS</h4>
-        ${stepLines || '<p style="color:var(--muted);">No steps listed.</p>'}
-        <button class="btn btn-success" style="margin-top:20px;width:100%;padding:16px;font-size:1.05rem;" onclick="completeChefBatch()">✓ Log Batch Completed (Marks Prep Done)</button>
-      `;
-    }
-
-    function completeChefBatch() {
-      const r = CURRENT_RECIPE; if (!r) return;
-      const scaledYield = scaleIngredientLine(r['Total Yield'] || '—', BATCH_SCALE);
-      const target = String(r['Recipe Name'] || '').toLowerCase(), parCol = todayParCol();
-      const match = (DATA.prepList || []).find(p => {
-        const pn = String(p['Prep item'] || '').toLowerCase(), pr = String(p['Recipe Name'] || '').toLowerCase();
-        return (pr && (pr === target || target.includes(pr))) || (pn && (pn === target || target.includes(pn)));
-      });
-      if (match) {
-        match._prevStatus = getPrepStatus(match);
-        match._localStatus = 'good';
-        match._doneTime = nowTimeShort();
-        match._doneBy = AUTH.name;
-        match['Left now'] = Math.max(1, num(match[parCol]));
-      }
-      DATA.prepLogs.unshift({ Timestamp: 'Today ' + nowTimeShort(), 'Prep Item': r['Recipe Name'], 'Staff Name': AUTH.name, Action: `Batch ${BATCH_SCALE}x` });
-      updateBadges();
-      renderPrepList();
-      closePrepCard();
-      postBg({ action: 'logBatchCompleted', recipeName: r['Recipe Name'], station: r['Station'], scale: BATCH_SCALE, scaledYield });
-    }
-
-    function openRecipeEditor(id) {
-      const r = DATA.recipes.find(x => String(x.id) === String(id)); if (!r) return;
-      document.getElementById('prepCardContent').innerHTML = `
-        <h2 style="color:var(--accent);margin-bottom:12px;">Edit Recipe</h2>
-        <div class="toolbar">
-          <input id="erName" value="${esc(r['Recipe Name'])}" placeholder="Recipe Name" style="flex:2;">
-          <input id="erStation" value="${esc(r['Station'] || '')}" placeholder="Station" style="flex:1;">
-          <input id="erYield" value="${esc(r['Total Yield'] || '')}" placeholder="Yield" style="flex:1;">
-        </div>
-        <label style="color:var(--muted);font-size:0.8rem;">INGREDIENTS (one per line)</label>
-        <textarea id="erIng" rows="6" style="width:100%;margin:6px 0 12px;">${esc(r['Ingredients (Ordered by Steps)'] || '')}</textarea>
-        <label style="color:var(--muted);font-size:0.8rem;">STEPS (one per line)</label>
-        <textarea id="erSteps" rows="6" style="width:100%;margin:6px 0 14px;">${esc(r['Steps'] || '')}</textarea>
-        <div style="display:flex;gap:10px;">
-          <button class="btn btn-success" style="flex:1;" onclick="saveEditedRecipe(${r.id})">Save Changes</button>
-          <button class="btn btn-outline" onclick="renderPrepCardContent()">Cancel</button>
-        </div>
-      `;
-    }
-    function saveEditedRecipe(id) {
-      const r = DATA.recipes.find(x => String(x.id) === String(id)); if (!r) return;
-      const payload = { action: 'saveBatchRecipe', rowIndex: r.id, name: document.getElementById('erName').value.trim(), station: document.getElementById('erStation').value.trim(), yield: document.getElementById('erYield').value.trim(), ingredients: document.getElementById('erIng').value, steps: document.getElementById('erSteps').value };
-      r['Recipe Name'] = payload.name; r['Station'] = payload.station; r['Total Yield'] = payload.yield;
-      r['Ingredients (Ordered by Steps)'] = payload.ingredients; r['Steps'] = payload.steps;
-      renderRecipes(); renderPrepCardContent(); postBg(payload);
-    }
-
-    // INVENTORY (WITH TEXT PAR LEVELS)
-    function openInventoryGroups(){
-      switchView('inventory'); document.getElementById('invGroupTiles').style.display='flex'; document.getElementById('invTableWrap').style.display='none';
-      const groups=[...new Set([...INV_GROUPS,...DATA.inventory.map(i=>i['Category']||i['Group']).filter(Boolean)])];
-      document.getElementById('invGroupTiles').innerHTML=groups.map(g=>{ const cnt=DATA.inventory.filter(i=>(i['Category']||i['Group']||'')===g).length; return `<div class="ops-tile" onclick="openInventoryGroup('${esc(g)}')"><div class="tile-icon">📁</div><div class="tile-title">${esc(g)}</div><div class="tile-sub">${cnt} item(s)</div></div>`; }).join('');
-    }
-    function openInventoryGroup(g){ SELECTED_GROUP=g; document.getElementById('invGroupTiles').style.display='none'; document.getElementById('invTableWrap').style.display='block'; document.getElementById('invGroupTitle').textContent=g; renderInventoryTable(); }
-    function renderInventoryTable(){
-      const q=(document.getElementById('invSearch').value||'').toLowerCase();
-      const supOpts=[...new Set(DATA.suppliers.map(s=>s['Supplier']).filter(Boolean))];
-      const rows=DATA.inventory.filter(i=>(i['Category']||i['Group']||'')===SELECTED_GROUP && (!q||String(i['Item name']||'').toLowerCase().includes(q)||String(i['Location']||'').toLowerCase().includes(q)));
-      document.getElementById('inventoryBody').innerHTML=rows.map(i=>{
-        const grp=i['Category']||i['Group']||'', loc=i['Location']||'', sup=i['Supplier']||'';
-        const oos=num(i['On hand'])===0 && num(i['Par'])>0, low24=num(i['On hand'])<num(i['Par']) && isLow24h(i), cls=oos?'blink-oos':(low24?'blink-low24':'');
-        return `<tr class="${cls}">
-          <td><strong>${esc(i['Item name'])}</strong> ${oos?'<span class="badge badge-oos">OOS</span>':(low24?'<span class="badge badge-need">LOW 24H+</span>':'')}</td>
-          <td>${AUTH.isOwner?`<select onchange="moveInvMeta(${i.id},{group:this.value})">${[...new Set([...INV_GROUPS,grp])].map(x=>`<option ${x===grp?'selected':''}>${esc(x)}</option>`).join('')}</select>`:esc(grp)}</td>
-          <td>${AUTH.isOwner?`<select onchange="moveInvMeta(${i.id},{location:this.value})">${[...new Set([...INV_LOCS,loc])].map(x=>`<option ${x===loc?'selected':''}>${esc(x)}</option>`).join('')}</select>`:`<span class="badge badge-loc">${esc(loc||'—')}</span>`}</td>
-          <td>${AUTH.isOwner?`<select onchange="moveInvMeta(${i.id},{supplier:this.value})">${[...new Set([...supOpts,sup])].map(x=>`<option ${x===sup?'selected':''}>${esc(x)}</option>`).join('')}</select>`:esc(sup||'—')}</td>
-          <td>${AUTH.isOwner?`<input type="text" value="${esc(i['Par'])}" placeholder="e.g. 1 bag" style="width:95px;" onchange="moveInvMeta(${i.id},{par:this.value})">`:esc(i['Par'])}</td>
-          <td style="white-space:nowrap;"><input type="number" step="0.1" value="${esc(i['On hand'])}" id="iq-${i.id}" style="width:64px;"> <button class="btn btn-sm btn-success" onclick="saveCountFast(${i.id})">Save</button> <button class="btn btn-sm btn-danger" onclick="markOutFast(${i.id})">0</button></td>
-        </tr>`;
-      }).join('')||'<tr><td colspan="6" style="color:var(--muted);">No items in this group.</td></tr>';
-    }
-    function saveCountFast(id){ const qty=num(document.getElementById('iq-'+id).value), item=DATA.inventory.find(x=>x.id===id); if(item) item['On hand']=qty; renderInventoryTable(); updateBadges(); postBg({action:'updateInventoryCount',rowIndex:id,qty}); }
-    function markOutFast(id){ const item=DATA.inventory.find(x=>x.id===id); if(item) item['On hand']=0; renderInventoryTable(); updateBadges(); postBg({action:'updateInventoryCount',rowIndex:id,qty:0}); }
-    function moveInvMeta(id,patch){
-      const item=DATA.inventory.find(x=>x.id===id);
-      if(item){ if(patch.group!==undefined) item['Category']=patch.group; if(patch.location!==undefined) item['Location']=patch.location; if(patch.supplier!==undefined) item['Supplier']=patch.supplier; if(patch.par!==undefined) item['Par']=String(patch.par).trim(); }
-      renderInventoryTable(); updateBadges(); postBg(Object.assign({action:'updateInventoryMeta',rowIndex:id},patch));
-    }
-
-    // ALL-IN-ONE ORDERING
-    function openOrderingAllInOne(){ switchView('ordering'); renderSupplierGroups(); renderOnTheWay(); }
-    function tempSwitchSupplier(itemId,newSup){ TEMP_SUPPLIER_OVERRIDES[itemId]=newSup; renderSupplierGroups(); }
-    function renderSupplierGroups(){
-      const allSups=[...new Set([...DATA.suppliers.map(s=>s['Supplier']).filter(Boolean),...DATA.inventory.map(i=>i['Supplier']).filter(Boolean),'Unassigned'])];
-      const low=DATA.inventory.filter(i=>num(i['Par'])>0&&num(i['On hand'])<num(i['Par']));
-      const activeSups=[...new Set(low.map(i=>TEMP_SUPPLIER_OVERRIDES[i.id]||i['Supplier']||'Unassigned'))];
-      document.getElementById('ordSupplierGroups').innerHTML=activeSups.map((sup,idx)=>{
-        const items=low.filter(i=>(TEMP_SUPPLIER_OVERRIDES[i.id]||i['Supplier']||'Unassigned')===sup), so=DATA.suppliers.find(s=>s['Supplier']===sup)||{};
-        return `<div class="card"><div class="toolbar" style="justify-content:space-between;"><div><strong style="font-size:1.05rem;color:var(--accent);">${esc(sup)}</strong> <span style="color:var(--muted);font-size:0.82rem;margin-left:8px;">${esc(so['Phone']||'No phone set')}</span></div><button class="btn btn-sm btn-success" onclick="startWaOrder('${esc(sup)}',${idx})">Send WhatsApp Order</button></div><table><thead><tr><th>Pick</th><th>Item</th><th>Order From</th><th>Stock/Par</th><th>Qty</th><th>Unit</th><th>Pack Size</th></tr></thead><tbody id="supgrp-${idx}">${items.map(i=>{ const oos=num(i['On hand'])===0, low24=isLow24h(i), cls=oos?'blink-oos':(low24?'blink-low24':''), reqQty=Math.max(1,Math.ceil(num(i['Par'])-num(i['On hand']))); return `<tr class="${cls}"><td><input type="checkbox" class="grp-cb" data-name="${esc(i['Item name'])}" checked></td><td><strong>${esc(i['Item name'])}</strong> ${oos?'<span class="badge badge-oos">OOS</span>':''}</td><td><select onchange="tempSwitchSupplier(${i.id},this.value)">${allSups.map(s=>`<option ${s===sup?'selected':''}>${esc(s)}</option>`).join('')}</select></td><td><span class="badge ${oos?'badge-oos':'badge-need'}">${num(i['On hand'])} / ${esc(i['Par'])}</span></td><td><input type="number" class="grp-qty" value="${reqQty}" style="width:62px;"></td><td><select class="grp-unit">${ORDER_UNITS.map(u=>`<option>${u}</option>`).join('')}</select></td><td><input type="text" class="grp-pack" value="${esc(i['Pack size']||'')}" placeholder="e.g. 10 kg" style="width:90px;"></td></tr>`; }).join('')}</tbody></table></div>`;
-      }).join('')||'<div class="card" style="color:var(--muted);">All items are at or above par!</div>';
-    }
-    function startWaOrder(sup,idx){
-      const trs=Array.from(document.querySelectorAll('#supgrp-'+idx+' tr')).filter(tr=>tr.querySelector('.grp-cb:checked')); if(!trs.length) return alert('Select at least one item.');
-      const eta=prompt('Expected delivery date & time (e.g., Tomorrow 10:00 AM):','Tomorrow 10:00 AM'); if(eta===null) return;
-      const items=trs.map(tr=>({name:tr.querySelector('.grp-cb').dataset.name,qty:Math.ceil(num(tr.querySelector('.grp-qty').value)),unit:tr.querySelector('.grp-unit').value,packSize:tr.querySelector('.grp-pack').value.trim()}));
-      const phone=String((DATA.suppliers.find(s=>s['Supplier']===sup)||{})['Phone']||'').replace(/\D/g,'');
-      const lines=items.map(x=>`• ${x.name} – ${x.qty} ${x.unit}${x.packSize?' ('+x.packSize+')':''}`).join('\n');
-      const msg=`The Gully Bites – Order Request\n\nHello,\n\nWe would like to place the following order:\n\n${lines}\n\nExpected Delivery: ${eta}\n\nPlease confirm the order and expected delivery date.\n\nThank you!\nThe Gully Bites Team`;
-      PENDING_WA_ORDER={supplier:sup,items,expectedDelivery:eta};
-      document.getElementById('waModalInfo').textContent=`${sup} — ${items.length} item(s) • ETA: ${eta}`;
-      document.getElementById('waModalOverlay').classList.add('open');
-      window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`,'_blank');
-    }
-    function confirmWaSent(wasSent){
-      document.getElementById('waModalOverlay').classList.remove('open');
-      if(wasSent && PENDING_WA_ORDER){
-        const order = PENDING_WA_ORDER, nowLabel = nowTimeShort();
-        order.items.forEach((it, idx) => {
-          DATA.orders.unshift({ id: 'tmp-' + Date.now() + '-' + idx, 'Ordered': nowLabel, 'Supplier': order.supplier, 'Item': it.name, 'Ordered qty': `${it.qty} ${it.unit}${it.packSize?' ('+it.packSize+')':''}`, 'Arrived qty': '', 'Delivery note': 'On the Way' });
-        });
-        renderOnTheWay(); updateBadges();
-        postBg({action:'logOrderSent',supplier:order.supplier,items:order.items,expectedDelivery:order.expectedDelivery}).then(res=>{
-          if(res && res.createdIds){ res.createdIds.forEach(c=>{ const match = DATA.orders.find(o=>String(o.id).startsWith('tmp-') && o['Item']===c.name); if(match) match.id = c.id; }); }
-        });
-      }
-      PENDING_WA_ORDER=null;
-    }
-    function renderOnTheWay(){
-      const way=DATA.orders.filter(o=>o['Arrived qty']===''||o['Arrived qty']===null||o['Arrived qty']===undefined);
-      document.getElementById('ordWayBody').innerHTML=way.map(o=>`<tr>
-        <td style="font-size:0.78rem;color:var(--muted);">${esc(o['Ordered'])}</td>
-        <td>${esc(o['Supplier'])}</td><td><strong>${esc(o['Item'])}</strong></td><td>${esc(o['Ordered qty'])}</td>
-        <td style="white-space:nowrap;">
-          <button class="btn btn-sm btn-success" onclick="markOrdFast('${o.id}','Delivered','${esc(o['Ordered qty'])}')">Delivered</button>
-          <button class="btn btn-sm btn-outline" onclick="markOrdFast('${o.id}','Missing','0')">Missing</button>
-          <button class="btn btn-sm btn-danger" onclick="markOrdFast('${o.id}','Rejected','0')">Rejected</button>
-          <button class="btn btn-sm btn-outline" onclick="markOrdFast('${o.id}','Wrong Item','0')">Wrong</button>
-        </td>
-      </tr>`).join('')||'<tr><td colspan="5" style="color:var(--muted);">No items currently on the way.</td></tr>';
-    }
-    function markOrdFast(id,status,qty){
-      const row = DATA.orders.find(o=>String(o.id)===String(id));
-      if(row) row['Arrived qty'] = status==='Delivered' ? qty : '0';
-      if(status==='Delivered' && row){
-        const delQty = parseFloat(String(qty).match(/\d+(?:\.\d+)?/)) || 0;
-        const invItem = DATA.inventory.find(i=>String(i['Item name']||'').toLowerCase()===String(row['Item']||'').toLowerCase());
-        if(invItem) invItem['On hand'] = num(invItem['On hand']) + delQty;
-      }
-      renderOnTheWay(); renderSupplierGroups(); updateBadges();
-      if(!String(id).startsWith('tmp-')) postBg({action:'updateOrderStatus',rowIndex:id,status,qty,note:''});
-    }
-
-    // CHECKLISTS
-    function openChecklistsHome(){ switchView('checklists'); document.getElementById('clTiles').style.display='flex'; document.getElementById('clListWrap').style.display='none'; }
-    function clRank(sec){ const s=String(sec||'').toLowerCase(); if(s.includes('front')||s.includes('foh')) return 1; if(s.includes('back')||s.includes('boh')||s.includes('kitchen')) return 2; if(s.includes('final')) return 3; return 4; }
-    function clLabel(sec){ const r=clRank(sec); return r===1?'Front of the House':r===2?'Back of the House':r===3?'Final Check':(sec||'General'); }
-    function openChecklistType(type){
-      SELECTED_CL=type; document.getElementById('clTiles').style.display='none'; document.getElementById('clListWrap').style.display='block'; document.getElementById('clTitle').textContent=type+' Checklist'; document.getElementById('clStatus').textContent='';
-      const rows=DATA.checklists.filter(c=>String(c['List']||'').toLowerCase().includes(type.toLowerCase())).sort((a,b)=>clRank(a['Section'])-clRank(b['Section']));
-      let lastCat='', html='';
-      rows.forEach(c=>{ const cat=clLabel(c['Section']); if(cat!==lastCat){ html+=`<tr class="cl-cat-row"><td colspan="2">${esc(cat)}</td></tr>`; lastCat=cat; } html+=`<tr class="cl-row" onclick="const cb=this.querySelector('input'); if(event.target!==cb) cb.checked=!cb.checked; this.classList.toggle('done',cb.checked);"><td>${esc(c['Task'])}</td><td><input type="checkbox" style="width:20px;height:20px;accent-color:var(--green);"></td></tr>`; });
-      document.getElementById('checklistsBody').innerHTML=html||'<tr><td colspan="2" style="color:var(--muted);">No tasks found.</td></tr>';
-    }
-    function submitChecklist(){
-      const rows=Array.from(document.querySelectorAll('#checklistsBody .cl-row')), done=rows.filter(r=>r.querySelector('input')?.checked).length;
-      const notDone=rows.filter(r=>!r.querySelector('input')?.checked).map(r=>r.cells[0].textContent).join('; ');
-      document.getElementById('clStatus').textContent=`Saved ${done}/${rows.length}`;
-      rows.forEach(r=>{ r.classList.remove('done'); const cb=r.querySelector('input'); if(cb) cb.checked=false; });
-      postBg({action:'saveChecklistLog',listName:SELECTED_CL+' Checklist',done,total:rows.length,notDone});
-    }
-
-    // CREDITS / BULLETINS / PERSONAL RECIPES / PRICES / SETTINGS
-    function renderCredits(){
-      document.getElementById('creditsBody').innerHTML=DATA.credits.map(c=>{
-        const st=String(c['status']||'Open'), stLow=st.toLowerCase(), cls=stLow==='used'?'badge-ok':stLow==='cancelled'?'badge-oos':'badge-need';
-        const btns=stLow==='open' ? `<button class="btn btn-sm btn-success" onclick="setCreditStatusFast(${c.id},'Used')">Redeem</button> <button class="btn btn-sm btn-danger" onclick="setCreditStatusFast(${c.id},'Cancelled')">Cancel</button>` : (stLow==='used' ? `<button class="btn btn-sm btn-outline" onclick="setCreditStatusFast(${c.id},'Open')">Undo</button>` : '');
-        return `<tr><td><strong>${esc(c['code'])}</strong></td><td>${esc(c['name'])}</td><td>${esc(c['what'])}</td><td>$${esc(c['amount'])}</td><td>${esc(c['reason'])}</td><td><span class="badge ${cls}">${esc(st)}</span></td><td style="white-space:nowrap;">${btns} <button class="btn btn-sm btn-outline" onclick="editCreditPrompt(${c.id},'${esc(c['name'])}','${esc(c['what'])}','${esc(c['amount'])}','${esc(c['reason'])}')">Edit</button></td></tr>`;
-      }).join('');
-    }
-    function setCreditStatusFast(id,status){ const c=DATA.credits.find(x=>x.id===id); if(c) c['status']=status; renderCredits(); updateBadges(); postBg({action:'updateCreditStatus',rowIndex:id,status}); }
-    function addCredit() {
-      const name = crName.value.trim(), what = crWhat.value.trim(), amount = num(crAmt.value), reason = crReason.value.trim(); if (!name) return;
-      const tempId = 'tmp-' + Date.now();
-      DATA.credits.unshift({ id: tempId, code: 'TGB-...', name, what, amount, reason, status: 'Open' });
-      crName.value = ''; crWhat.value = ''; crAmt.value = ''; crReason.value = ''; renderCredits(); updateBadges();
-      postBg({ action: 'addCredit', name, what, amount, reason }).then(res => { const c = DATA.credits.find(x => x.id === tempId); if (c && res && res.code) c.code = res.code; renderCredits(); });
-    }
-    function editCreditPrompt(id, n, w, a, r) {
-      const name = prompt('Name:', n); if (name === null) return;
-      const what = prompt('What:', w) ?? w, amount = num(prompt('Amount:', a) ?? a), reason = prompt('Reason:', r) ?? r;
-      const c = DATA.credits.find(x => String(x.id) === String(id)); if (c) { c.name = name; c.what = what; c.amount = amount; c.reason = reason; }
-      renderCredits(); postBg({ action: 'editCredit', rowIndex: id, name, what, amount, reason });
-    }
-    function ackBulletinFast(bId) {
-      const inp = document.getElementById('ini-' + bId), ini = (inp ? inp.value : '').trim().toUpperCase(); if (!ini) return alert('Enter your initials.');
-      DATA.acks.push({ 'Bulletin ID': bId, 'Staff Name': AUTH.name, 'Initials': ini, 'Read At': 'Just now' });
-      renderBulletins(); updateBadges(); postBg({ action: 'ackBulletin', bulletinId: bId, initials: ini });
-    }
-    function postBulletin() {
-      const type = bType.value, title = bTitle.value.trim(), message = bMsg.value.trim(); if (!title) return;
-      DATA.bulletins.unshift({ ID: 'B-' + Date.now(), Created: 'Just now', 'Posted By': AUTH.name, Type: type, Title: title, Message: message, Active: 'Yes' });
-      bTitle.value = ''; bMsg.value = ''; renderBulletins(); updateBadges(); postBg({ action: 'postBulletin', type, title, message });
-    }
-    function renderBulletins(){
-      document.getElementById('bulletinsList').innerHTML=DATA.bulletins.filter(b=>String(b['Active']||'Yes').toLowerCase()!=='no').map(b=>{
-        const myAck=DATA.acks.find(a=>a['Bulletin ID']===b['ID']&&a['Staff Name']===AUTH.name);
-        return `<div class="card"><h3>${esc(b['Title'])}</h3><p style="color:var(--muted);font-size:0.8rem;margin:4px 0 8px;">${esc(b['Created'])} — ${esc(b['Posted By'])}</p><p style="margin-bottom:10px;">${esc(b['Message'])}</p>${myAck?`<span class="badge badge-ok">Acknowledged (${esc(myAck['Initials'])})</span>`:`<input id="ini-${esc(b['ID'])}" placeholder="Initials" style="width:110px;"> <button class="btn btn-sm" onclick="ackBulletinFast('${esc(b['ID'])}')">Confirm Read</button>`}</div>`;
-      }).join('')||'<div class="card" style="color:var(--muted);">No announcements.</div>';
-    }
-    function renderPersonalRecipes(){ if(!AUTH.isOwner) return; document.getElementById('personalRecipesList').innerHTML=(DATA.personalRecipes||[]).map(r=>`<div class="card"><h3>${esc(r['Recipe Name'])}</h3><p style="color:var(--accent);font-size:0.84rem;">${esc(r['Category'])} • Yield: ${esc(r['Yield'])}</p><pre style="white-space:pre-wrap;font-family:inherit;margin:8px 0;">${esc(r['Ingredients'])}\n\n${esc(r['Steps'])}</pre><p style="color:var(--muted);font-size:0.8rem;">${esc(r['Notes'])}</p></div>`).join(''); }
-    function savePersonalRecipe() {
-      const name = prName.value.trim(), category = prCat.value.trim(), yld = prYield.value.trim(), ingredients = prIng.value, steps = prSteps.value, notes = prNotes.value; if (!name) return;
-      DATA.personalRecipes.unshift({ 'Recipe Name': name, 'Category': category, 'Yield': yld, 'Ingredients': ingredients, 'Steps': steps, 'Notes': notes });
-      prName.value = ''; prCat.value = ''; prYield.value = ''; prIng.value = ''; prSteps.value = ''; prNotes.value = ''; renderPersonalRecipes();
-      postBg({ action: 'savePersonalRecipe', name, category, yield: yld, ingredients, steps, notes });
-    }
-    function renderItemPrices(){ if(!AUTH.isOwner) return; document.getElementById('itemPricesBody').innerHTML=(DATA.itemPrices||[]).map(p=>`<tr><td><strong>${esc(p['Item Name'])}</strong></td><td>${esc(p['Unit Type'])}</td><td>${esc(p['Pack Qty'])}</td><td>$${esc(p['Pack Price ($)'])}</td><td style="color:var(--green);font-weight:700;">$${esc(p['Cost Per Unit ($)'])} / ${esc(p['Unit Type'])}</td></tr>`).join('')||'<tr><td colspan="5" style="color:var(--muted);">No prices added yet.</td></tr>'; }
-    function saveItemPrice() {
-      const itemName = ipName.value.trim(), unitType = ipUnit.value, packQty = Math.max(0.0001, num(ipQty.value) || 1), packPrice = num(ipPrice.value); if (!itemName) return;
-      const cpu = Math.round((packPrice / packQty) * 10000) / 10000;
-      DATA.itemPrices.unshift({ 'Item Name': itemName, 'Unit Type': unitType, 'Pack Qty': packQty, 'Pack Price ($)': packPrice, 'Cost Per Unit ($)': cpu });
-      ipName.value = ''; ipQty.value = ''; ipPrice.value = ''; renderItemPrices();
-      postBg({ action: 'saveItemPrice', itemName, unitType, packQty, packPrice });
-    }
-    function renderAdminPerms(){ if(!AUTH.isOwner) return; document.getElementById('permAdminList').innerHTML=DATA.staffAll.map(s=>`<div style="border-bottom:1px solid var(--border);padding:10px 0;"><strong>${esc(s.name)}</strong> (${esc(s.role)})<div class="perm-grid">${ALL_TABS.map(t=>`<label class="perm-chip"><input type="checkbox" class="p-${s.id}" value="${t}" ${s.role.toLowerCase()==='owner'||s.allowedTabs.includes(t)?'checked':''}> ${t.replace('_',' ')}</label>`).join('')}<label class="perm-chip" style="border:1px solid var(--accent);"><input type="checkbox" id="co-${s.id}" ${s.role.toLowerCase()==='owner'||s.canOrder?'checked':''}> Can Order</label> <button class="btn btn-sm btn-success" onclick="savePerms(${s.id})">Save</button></div></div>`).join(''); }
-    function savePerms(id){ postBg({action:'updateStaffPermissions',rowIndex:id,allowedTabs:Array.from(document.querySelectorAll('.p-'+id+':checked')).map(c=>c.value),canOrder:document.getElementById('co-'+id).checked}); alert('Saved!'); }
-    function addInventoryItem() {
-      const name = niName.value.trim(), category = niCat.value, location = niLoc.value, supplier = niSup.value.trim(), par = String(niPar.value).trim(), onHand = num(niOnHand.value); if (!name) return;
-      DATA.inventory.push({ id: 'tmp-' + Date.now(), 'Item name': name, 'Category': category, 'Location': location, 'Supplier': supplier, 'Par': par, 'On hand': onHand });
-      niName.value = ''; niPar.value = ''; niOnHand.value = ''; updateBadges();
-      postBg({ action: 'addInventoryItem', name, category, location, supplier, par, onHand });
-    }
-    function saveBatchRecipe() {
-      const name = brName.value.trim(), station = brStation.value.trim(), yld = brYield.value.trim(), ingredients = brIng.value, steps = brSteps.value; if (!name) return;
-      const existing = DATA.recipes.find(r => String(r['Recipe Name'] || '').trim().toLowerCase() === name.toLowerCase());
-      const payload = { action: 'saveBatchRecipe', rowIndex: existing ? existing.id : '', name, station, yield: yld, ingredients, steps };
-      if (existing) { existing['Station'] = station; existing['Total Yield'] = yld; existing['Ingredients (Ordered by Steps)'] = ingredients; existing['Steps'] = steps; }
-      else { DATA.recipes.push({ id: 'tmp-' + Date.now(), 'Recipe Name': name, 'Station': station, 'Total Yield': yld, 'Ingredients (Ordered by Steps)': ingredients, 'Steps': steps }); }
-      brName.value = ''; brStation.value = ''; brYield.value = ''; brIng.value = ''; brSteps.value = ''; renderRecipes();
-      postBg(payload).then(res => { if (!existing && res && res.id) { const m = DATA.recipes.find(r => String(r.id).startsWith('tmp-') && r['Recipe Name'] === name); if (m) m.id = res.id; } });
-    }
-    function saveSupplier() {
-      const name = sName.value.trim(), contact = sContact.value.trim(), whatsapp = sWa.value.trim(), email = sEmail.value.trim(), orderDays = sDays.value.trim(), notes = sNotes.value.trim(); if (!name) return;
-      DATA.suppliers.push({ Supplier: name, Contact: contact, Phone: whatsapp, Email: email, 'Order days': orderDays, Notes: notes });
-      sName.value = ''; sContact.value = ''; sWa.value = ''; sEmail.value = ''; sDays.value = ''; sNotes.value = '';
-      postBg({ action: 'saveSupplier', name, contact, whatsapp, email, orderDays, notes });
-    }
-    function renderLogs(){
-      if(!AUTH.isOwner) return;
-      document.getElementById('invMoveBody').innerHTML=(DATA.inventoryMovements||[]).map(m=>`<tr><td style="font-size:0.78rem;color:var(--muted);">${esc(m['Timestamp'])}</td><td><strong>${esc(m['Item Name'])}</strong></td><td>${esc(m['Old Qty'])}</td><td>${esc(m['New Qty'])}</td><td style="color:${Number(m['Change'])>=0?'var(--green)':'var(--red)'};font-weight:700;">${Number(m['Change'])>0?'+':''}${esc(m['Change'])}</td><td>${esc(m['Reason'])}</td><td>${esc(m['By'])}</td></tr>`).join('')||'<tr><td colspan="7" style="color:var(--muted);">No movements yet.</td></tr>';
-      document.getElementById('prepLogsBody').innerHTML=(DATA.prepLogs||[]).map(l=>`<tr><td style="font-size:0.78rem;color:var(--muted);">${esc(l['Timestamp'])}</td><td><strong>${esc(l['Prep Item'])}</strong></td><td>${esc(l['Staff Name'])}</td><td>${esc(l['Action'])}</td></tr>`).join('');
-      document.getElementById('clLogsBody').innerHTML=(DATA.checklistLogs||[]).map(l=>`<tr><td style="font-size:0.78rem;color:var(--muted);">${esc(l['Timestamp'])}</td><td>${esc(l['List Name'])}</td><td>${esc(l['Staff Name'])}</td><td>${esc(l['Done'])}/${esc(l['Total'])}</td></tr>`).join('');
-      document.getElementById('loginLogsBody').innerHTML=(DATA.loginLogs||[]).map(l=>`<tr><td style="font-size:0.78rem;color:var(--muted);">${esc(l['Timestamp'])}</td><td><strong>${esc(l['Staff Name'])}</strong></td><td><span class="badge ${String(l['Status']).toLowerCase()==='success'?'badge-ok':'badge-oos'}">${esc(l['Status'])}</span></td><td style="font-size:0.78rem;">${esc(l['Details'])}</td></tr>`).join('');
-    }
-  </script>
-</body>
-</html>
+      <div class="card"><h3 style="color:var(--accent);margin-bottom:10px;">Inventory Movement Log (Owner Only)</h3><table><thead><tr><th>Time</th><th>Item</th><th>Old</th><th>New</th><th>Change</th><th>Reason</th><th>By
