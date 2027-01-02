@@ -14,7 +14,7 @@
       --green:#35B85A; --red:#ff3b3f; --yellow:#FFD42A;
     }
     * { box-sizing:border-box; margin:0; padding:0; }
-    body { font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); min-height:100vh; font-size:15px; padding-bottom:70px; }
+    body { font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); min-height:100vh; font-size:15px; padding-bottom:90px; }
 
     .row-out { background:rgba(255,59,63,0.16) !important; border-left:5px solid var(--red) !important; }
     .row-low { background:rgba(241,90,36,0.10) !important; border-left:5px solid var(--accent) !important; }
@@ -103,6 +103,152 @@
       margin: 4px 0;
     }
 
+    /* === MOBILE ORDERING CARD LAYOUT === */
+    .ord-group-card {
+      background: #ffffff;
+      color: #101010;
+      border-radius: 14px;
+      overflow: hidden;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.28);
+    }
+    .ord-group-hdr {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      background: #f5f5f5;
+      border-bottom: 1px solid #e6e6e6;
+    }
+    .ord-group-title {
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      color: #555;
+      text-transform: uppercase;
+    }
+    .ord-group-count {
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: #555;
+    }
+    .ord-send-btn {
+      background: #F15A24;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 7px 14px;
+      font-size: 0.85rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .ord-item-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 13px 14px;
+      border-bottom: 1px solid #efefef;
+      background: #ffffff;
+      transition: background 0.12s ease;
+    }
+    .ord-item-row:last-child { border-bottom: none; }
+    .ord-item-row.checked { background: #ffeadd; }
+    .ord-cb {
+      width: 22px;
+      height: 22px;
+      margin-top: 2px;
+      accent-color: #F15A24;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .ord-item-main { flex: 1; min-width: 0; }
+    .ord-item-name {
+      font-size: 1rem;
+      font-weight: 700;
+      color: #101010;
+      margin-bottom: 5px;
+    }
+    .ord-meta-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 0.8rem;
+      color: #666;
+    }
+    .ord-pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 800;
+    }
+    .ord-pill-out { background: #fde2e2; color: #c92a2a; }
+    .ord-pill-low { background: #fff3d6; color: #b06d00; }
+    .ord-pill-onorder { background: #ededed; color: #444; }
+    .ord-controls {
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .ord-stepper {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .ord-step-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      border: 1px solid #e0e0e0;
+      background: #ffffff;
+      color: #101010;
+      font-size: 1.15rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .ord-qty-val {
+      min-width: 24px;
+      text-align: center;
+      font-size: 1rem;
+      font-weight: 800;
+      color: #101010;
+    }
+    .ord-sup-select {
+      width: 100%;
+      max-width: 260px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid #dcdcdc;
+      background: #ffffff;
+      color: #101010;
+      font-size: 0.86rem;
+      font-weight: 600;
+    }
+    #ordTickedBar {
+      display: none;
+      position: fixed;
+      bottom: 14px;
+      left: 14px;
+      right: 14px;
+      max-width: 520px;
+      margin: 0 auto;
+      background: #101010;
+      color: #ffffff;
+      border: 1px solid #333;
+      border-radius: 14px;
+      padding: 12px 16px;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 400;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.6);
+    }
+    #ordTickedBar.show { display: flex; }
+
     #prepCardOverlay, #waModalOverlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.93); z-index:200; overflow-y:auto; padding:16px; align-items:center; justify-content:center; }
     #prepCardOverlay.open { display:block; }
     #waModalOverlay.open { display:flex; }
@@ -165,6 +311,12 @@
     <button class="btn btn-sm" style="background:var(--accent);min-height:36px;" onclick="triggerUndoToast()">UNDO</button>
   </div>
 
+  <!-- STICKY ORDERING SELECTION BAR -->
+  <div id="ordTickedBar">
+    <strong id="ordTickedCount" style="font-size:0.95rem;">0 items ticked</strong>
+    <button class="btn btn-sm btn-outline" style="min-height:36px;padding:6px 14px;" onclick="clearOrdTicks()">Clear</button>
+  </div>
+
   <!-- FULL-SCREEN RECIPE PREP CARD -->
   <div id="prepCardOverlay">
     <div class="prep-card-inner">
@@ -192,6 +344,7 @@
       <span class="brand-sub" id="staffBadge"></span>
     </div>
     <div style="display:flex;align-items:center;gap:8px;">
+      <span id="saveStatus" style="font-size:0.75rem;color:var(--muted);margin-right:4px;">All changes saved</span>
       <button id="btnRefresh" class="btn btn-sm btn-outline" onclick="refreshAppData()">↻ Refresh</button>
       <button class="btn btn-sm btn-outline" onclick="lockAppScreen()">Lock</button>
     </div>
@@ -269,11 +422,11 @@
       </div>
     </section>
 
-    <!-- MOBILE-FIRST MANUAL ORDERING -->
+    <!-- MOBILE-FIRST AUTO ORDERING -->
     <section id="view-ordering" class="view">
-      <h3 style="color:var(--accent);margin-bottom:8px;font-size:1rem;">Ordering (Manual Queue)</h3>
+      <h3 style="color:var(--accent);margin-bottom:10px;font-size:1rem;">Ordering (Auto Low &amp; Out)</h3>
       <div id="ordSupplierGroups"></div>
-      <h3 style="color:var(--green);margin:14px 0 8px;font-size:0.95rem;">In Order / On the Way</h3>
+      <h3 style="color:var(--green);margin:16px 0 8px;font-size:0.95rem;">In Order / On the Way</h3>
       <div class="card" style="padding:8px;">
         <table style="font-size:0.8rem;">
           <thead><tr><th style="padding:6px 4px;">Time</th><th style="padding:6px 4px;">Supplier</th><th style="padding:6px 4px;">Item</th><th style="padding:6px 4px;">Qty</th><th style="padding:6px 4px;">Delivery</th></tr></thead>
@@ -377,7 +530,8 @@
     let AUTH = { user:'', pin:'', name:'', role:'', allowedTabs:[], isOwner:false, canOrder:false, lat:'', lng:'' };
     let DATA = { prepList:[], inventory:[], suppliers:[], orders:[], checklists:[], credits:[], bulletins:[], acks:[], recipes:[], personalRecipes:[], itemPrices:[], inventoryMovements:[], staffAll:[], loginLogs:[], checklistLogs:[], prepLogs:[], shiftNote:'' };
     let TEMP_SUPPLIER_OVERRIDES = {};
-    let MANUAL_ORDER_IDS = new Set();
+    let ORD_TICKED = {};
+    let PENDING_SAVES = 0;
     let PENDING_WA_ORDER = null;
     let BUSY_IDS = new Set();
     let SELECTED_GROUP = '', SELECTED_CL = '', PREP_MODE = 'need', SELECTED_STATION = 'All', CURRENT_RECIPE = null, BATCH_SCALE = 1, wakeLock = null, autoLockTimer = null;
@@ -407,7 +561,41 @@
     function num(v){ return parseParNumber(v); }
     function todayParCol(){ return ['Par Sun','Par Mon','Par Tue','Par Wed','Par Thu','Par Fri','Par Sat'][new Date().getDay()]; }
     function nowTimeShort(){ return new Date().toLocaleTimeString([], {hour:'numeric', minute:'2-digit'}); }
-    function switchView(name){ document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id==='view-'+name)); document.getElementById('btnBackHome').style.display=name==='overview'?'none':'inline-block'; }
+    function switchView(name){
+      document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id==='view-'+name));
+      document.getElementById('btnBackHome').style.display=name==='overview'?'none':'inline-block';
+      updateOrdTickedBar();
+    }
+
+    function setSaveStatus(text, color) {
+      const el = document.getElementById('saveStatus');
+      if (!el) return;
+      el.textContent = text;
+      el.style.color = color || 'var(--muted)';
+    }
+
+    function postBg(payload) {
+      payload.user = AUTH.user;
+      payload.pin = AUTH.pin;
+      PENDING_SAVES++;
+      setSaveStatus('Saving...', 'var(--yellow)');
+      return fetch(SHEET_API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      })
+        .then(r => r.json())
+        .then(res => {
+          PENDING_SAVES = Math.max(0, PENDING_SAVES - 1);
+          setSaveStatus(PENDING_SAVES > 0 ? 'Saving...' : 'All changes saved', PENDING_SAVES > 0 ? 'var(--yellow)' : 'var(--green)');
+          return res;
+        })
+        .catch(() => {
+          PENDING_SAVES = Math.max(0, PENDING_SAVES - 1);
+          setSaveStatus('Sync retrying...', 'var(--red)');
+          return { ok: false };
+        });
+    }
 
     function showUndoToast(msg, undoFn){
       UNDO_ACTION = undoFn;
@@ -534,11 +722,6 @@
       }catch(e){ return {ok:false,error:'Connection error.'}; }
     }
 
-    function postBg(payload){
-      payload.user=AUTH.user; payload.pin=AUTH.pin;
-      return fetch(SHEET_API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)}).then(r=>r.json()).catch(()=>({ok:false}));
-    }
-
     // === SHARED SHIFT HANDOFF NOTE ===
     function loadShiftNote() {
       const inp = document.getElementById('shiftNoteInput');
@@ -590,15 +773,13 @@
       document.getElementById('prepProgressFill').style.width=(totalCnt>0?Math.round((doneCnt/totalCnt)*100):0)+'%';
 
       const lowInv=(DATA.inventory||[]).filter(i=>num(i['Par'])>0&&num(i['On hand'])<num(i['Par'])).length;
-      const way=(DATA.orders||[]).filter(o=>o['Arrived qty']===''||o['Arrived qty']===null||o['Arrived qty']===undefined).length;
-      const queuedCnt = MANUAL_ORDER_IDS.size + way;
       const openCr=(DATA.credits||[]).filter(c=>String(c['status']||'Open').toLowerCase()==='open').length;
       const unread=(DATA.bulletins||[]).filter(b=>String(b['Active']||'Yes').toLowerCase()!=='no'&&!DATA.acks.some(a=>a['Bulletin ID']===b['ID']&&a['Staff Name']===AUTH.name)).length;
 
       const setB=(id,n)=>{ const el=document.getElementById(id); if(el){ el.textContent=n; el.classList.toggle('show',n>0);} };
       setB('badge-prep-todo',remPrep);
       document.getElementById('sub-prep-todo').textContent = remPrep>0 ? `${outCnt} out • ${lowCnt} low • ${uncountedCnt} left` : 'All done';
-      setB('badge-inventory',lowInv); setB('badge-ordering',queuedCnt); setB('badge-credits',openCr); setB('badge-bulletins',unread);
+      setB('badge-inventory',lowInv); setB('badge-ordering',lowInv); setB('badge-credits',openCr); setB('badge-bulletins',unread);
     }
 
     function findRecipe(prepRow){
@@ -710,7 +891,7 @@
         .finally(()=>BUSY_IDS.delete('p'+id));
     }
 
-    // === BATCH PREP (BIGGER ACTIVE STEP + ENHANCED TIMERS) ===
+    // === BATCH PREP ===
     function renderStationPills(){
       const stations = ['All', ...new Set((DATA.recipes||[]).map(r=>String(r['Station']||'General').trim()).filter(Boolean))];
       document.getElementById('stationPills').innerHTML = stations.map(st =>
@@ -879,7 +1060,7 @@
       renderRecipes(); renderPrepCardContent(); postBg(payload);
     }
 
-    // === COMPACT MOBILE INVENTORY WITH SMART STEP (+ / -), 0, AND +Ord ===
+    // === COMPACT MOBILE INVENTORY WITH SMART STEP (+ / -), AUTO-SENDS LOW/OUT TO ORDERING ===
     function getSmartStep(val) {
       const n = Number(val) || 0;
       if (n % 1 !== 0) return 0.25;
@@ -932,7 +1113,6 @@
               <input type="number" step="any" value="${esc(i['On hand'])}" id="iq-${i.id}" style="width:46px;padding:5px 2px;font-size:0.84rem;text-align:center;" onchange="saveCountFast(${i.id})">
               <button class="btn btn-sm btn-outline" style="min-height:36px;min-width:34px;padding:0;font-size:1.1rem;font-weight:900;" onclick="stepInvCount(${i.id}, 1)">+</button>
               <button class="btn btn-sm btn-danger" style="min-height:36px;padding:0 7px;font-size:0.74rem;" onclick="markOutFast(${i.id})">0</button>
-              <button class="btn btn-sm btn-outline" style="min-height:36px;padding:0 7px;font-size:0.72rem;" onclick="addItemToOrdering(${i.id})">+Ord</button>
             </div>
           </td>
         </tr>`;
@@ -950,29 +1130,30 @@
       const inp = document.getElementById('iq-' + id);
       if (inp) inp.value = next;
       renderInventoryTable();
+      renderSupplierGroups();
       updateBadges();
       postBg({ action: 'updateInventoryCount', rowIndex: id, qty: next });
     }
-    function saveCountFast(id){ const qty=num(document.getElementById('iq-'+id).value), item=DATA.inventory.find(x=>x.id===id); if(item) item['On hand']=qty; renderInventoryTable(); updateBadges(); postBg({action:'updateInventoryCount',rowIndex:id,qty}); }
-    function markOutFast(id){ const item=DATA.inventory.find(x=>x.id===id); if(item) item['On hand']=0; renderInventoryTable(); updateBadges(); postBg({action:'updateInventoryCount',rowIndex:id,qty:0}); }
+    function saveCountFast(id){
+      const qty=num(document.getElementById('iq-'+id).value), item=DATA.inventory.find(x=>x.id===id);
+      if(item) item['On hand']=qty;
+      renderInventoryTable(); renderSupplierGroups(); updateBadges();
+      postBg({action:'updateInventoryCount',rowIndex:id,qty});
+    }
+    function markOutFast(id){
+      const item=DATA.inventory.find(x=>x.id===id);
+      if(item) item['On hand']=0;
+      renderInventoryTable(); renderSupplierGroups(); updateBadges();
+      postBg({action:'updateInventoryCount',rowIndex:id,qty:0});
+    }
     function moveInvMeta(id,patch){
       const item=DATA.inventory.find(x=>x.id===id);
       if(item){ if(patch.group!==undefined) item['Category']=patch.group; if(patch.location!==undefined) item['Location']=patch.location; if(patch.supplier!==undefined) item['Supplier']=patch.supplier; if(patch.par!==undefined) item['Par']=String(patch.par).trim(); }
-      renderInventoryTable(); updateBadges(); postBg(Object.assign({action:'updateInventoryMeta',rowIndex:id},patch));
+      renderInventoryTable(); renderSupplierGroups(); updateBadges();
+      postBg(Object.assign({action:'updateInventoryMeta',rowIndex:id},patch));
     }
 
-    // === MOBILE-FIRST MANUAL ORDERING QUEUE ===
-    function addItemToOrdering(id) {
-      MANUAL_ORDER_IDS.add(Number(id));
-      const item = DATA.inventory.find(x => x.id === id);
-      showUndoToast(`${item ? item['Item name'] : 'Item'} added to Ordering`, () => {
-        MANUAL_ORDER_IDS.delete(Number(id));
-        renderSupplierGroups();
-        updateBadges();
-      });
-      renderSupplierGroups();
-      updateBadges();
-    }
+    // === MOBILE-FIRST AUTO ORDERING (CARD LAYOUT) ===
     function findOpenOrderForItem(itemName) {
       const target = String(itemName || '').trim().toLowerCase();
       return (DATA.orders || []).find(o =>
@@ -983,81 +1164,121 @@
     function openOrderingAllInOne(){ switchView('ordering'); renderSupplierGroups(); renderOnTheWay(); }
     function tempSwitchSupplier(itemId,newSup){ TEMP_SUPPLIER_OVERRIDES[itemId]=newSup; renderSupplierGroups(); }
 
+    function updateOrdTickedBar() {
+      const count = Object.keys(ORD_TICKED).length;
+      const bar = document.getElementById('ordTickedBar');
+      const txt = document.getElementById('ordTickedCount');
+      if (!bar || !txt) return;
+      txt.textContent = `${count} ${count === 1 ? 'item' : 'items'} ticked`;
+      bar.classList.toggle('show', count > 0 && document.getElementById('view-ordering').classList.contains('active'));
+    }
+
+    function clearOrdTicks() {
+      ORD_TICKED = {};
+      renderSupplierGroups();
+      updateOrdTickedBar();
+    }
+
+    function toggleOrdTick(id, defaultQty) {
+      if (ORD_TICKED[id]) delete ORD_TICKED[id];
+      else ORD_TICKED[id] = { qty: Math.max(1, defaultQty || 1) };
+      renderSupplierGroups();
+      updateOrdTickedBar();
+    }
+
+    function stepOrdQty(id, delta) {
+      if (!ORD_TICKED[id]) ORD_TICKED[id] = { qty: 1 };
+      ORD_TICKED[id].qty = Math.max(1, Math.round((ORD_TICKED[id].qty + delta) * 100) / 100);
+      renderSupplierGroups();
+    }
+
     function renderSupplierGroups() {
       const allSups = [...new Set([
         ...DATA.suppliers.map(s => s['Supplier']).filter(Boolean),
         ...DATA.inventory.map(i => i['Supplier']).filter(Boolean),
         'Unassigned'
       ])];
-      const queued = (DATA.inventory || []).filter(i =>
-        MANUAL_ORDER_IDS.has(Number(i.id)) || Boolean(findOpenOrderForItem(i['Item name']))
-      );
+
+      // AUTOMATICALLY pull all Low, Out of Stock, and On-Order items
+      const queued = (DATA.inventory || []).filter(i => {
+        const parVal = num(i['Par']);
+        const onHand = num(i['On hand']);
+        const hasOpen = Boolean(findOpenOrderForItem(i['Item name']));
+        return hasOpen || (parVal > 0 && onHand < parVal);
+      });
+
       const activeSups = [...new Set(queued.map(i => TEMP_SUPPLIER_OVERRIDES[i.id] || i['Supplier'] || 'Unassigned'))];
 
-      document.getElementById('ordSupplierGroups').innerHTML = activeSups.map((sup, idx) => {
+      document.getElementById('ordSupplierGroups').innerHTML = activeSups.map((sup) => {
         const items = queued.filter(i => (TEMP_SUPPLIER_OVERRIDES[i.id] || i['Supplier'] || 'Unassigned') === sup);
-        const needCount = items.filter(i => !findOpenOrderForItem(i['Item name'])).length;
-        const so = DATA.suppliers.find(s => s['Supplier'] === sup) || {};
+        const tickedInSup = items.filter(i => ORD_TICKED[i.id]);
 
         return `
-          <div class="card" style="padding:10px;margin-bottom:10px;">
-            <div class="toolbar" style="justify-content:space-between;margin-bottom:8px;">
-              <div>
-                <strong style="color:var(--accent);font-size:0.98rem;">${esc(sup)}</strong>
-                <span style="color:var(--muted);font-size:0.75rem;margin-left:6px;">${esc(so['Phone'] || '')}</span>
-              </div>
-              ${needCount > 0
-                ? `<button class="btn btn-sm btn-success" style="min-height:38px;padding:6px 12px;" onclick="startWaOrder('${esc(sup)}',${idx})">WhatsApp (${needCount})</button>`
-                : `<span class="badge badge-ok">ALL ORDERED</span>`}
+          <div class="ord-group-card">
+            <div class="ord-group-hdr">
+              <span class="ord-group-title">${esc(sup)}</span>
+              ${tickedInSup.length > 0
+                ? `<button class="ord-send-btn" onclick="startWaOrder('${esc(sup)}')">Send (${tickedInSup.length}) →</button>`
+                : `<span class="ord-group-count">${items.length}</span>`}
             </div>
-            <table style="font-size:0.82rem;">
-              <thead>
-                <tr>
-                  <th style="padding:6px 4px;">Item</th>
-                  <th style="padding:6px 4px;white-space:nowrap;">Have/Par</th>
-                  <th style="padding:6px 4px;">Supplier</th>
-                  <th style="padding:6px 4px;text-align:right;">Status</th>
-                </tr>
-              </thead>
-              <tbody id="supgrp-${idx}">
-                ${items.map(i => {
-                  const openOrd = findOpenOrderForItem(i['Item name']);
-                  const oos = num(i['On hand']) === 0;
-                  const reqQty = Math.max(1, Math.ceil(num(i['Par']) - num(i['On hand'])));
-                  const rowCls = openOrd ? 'row-done' : (oos ? 'row-out' : '');
-                  return `<tr class="${rowCls}">
-                    <td style="padding:8px 4px;white-space:nowrap;">
-                      ${!openOrd ? `<input type="checkbox" class="grp-cb" data-name="${esc(i['Item name'])}" data-qty="${reqQty}" checked style="width:16px;height:16px;vertical-align:middle;margin-right:4px;">` : ''}
-                      <strong>${esc(i['Item name'])}</strong>
-                    </td>
-                    <td style="padding:8px 4px;white-space:nowrap;">
-                      <span class="badge ${openOrd ? 'badge-ok' : (oos ? 'badge-oos' : 'badge-need')}" style="font-size:0.72rem;padding:2px 6px;">${num(i['On hand'])} / ${esc(i['Par'])}</span>
-                    </td>
-                    <td style="padding:8px 4px;">
-                      <select style="padding:4px 6px;font-size:0.76rem;max-width:105px;" onchange="tempSwitchSupplier(${i.id},this.value)">
-                        ${allSups.map(s => `<option ${s === sup ? 'selected' : ''}>${esc(s)}</option>`).join('')}
-                      </select>
-                    </td>
-                    <td style="padding:8px 4px;text-align:right;white-space:nowrap;">
-                      ${openOrd
-                        ? `<button class="btn btn-sm btn-success" style="min-height:30px;padding:3px 8px;font-size:0.72rem;" onclick="markOrdFast('${openOrd.id}','Delivered','${esc(openOrd['Ordered qty'])}')">Received ✓</button>`
-                        : `<span class="badge badge-need" style="font-size:0.7rem;">To Order</span>`}
-                    </td>
-                  </tr>`;
-                }).join('')}
-              </tbody>
-            </table>
+            <div>
+              ${items.map(i => {
+                const openOrd = findOpenOrderForItem(i['Item name']);
+                const onHand = num(i['On hand']);
+                const parRaw = String(i['Par'] || '').trim();
+                const parVal = num(parRaw);
+                const isOut = onHand <= 0;
+                const unitLabel = String(i['Unit'] || parRaw.replace(/[\d./\s]+/g, '').trim() || 'each').toLowerCase();
+                const defQty = Math.max(1, Math.ceil(parVal - onHand));
+                const isChecked = Boolean(ORD_TICKED[i.id]);
+                const curQty = isChecked ? ORD_TICKED[i.id].qty : defQty;
+                const usualSup = i['Supplier'] || 'Unassigned';
+
+                return `
+                  <div class="ord-item-row ${isChecked ? 'checked' : ''}">
+                    <input type="checkbox" class="ord-cb" ${isChecked ? 'checked' : ''} onchange="toggleOrdTick(${i.id}, ${defQty})">
+                    <div class="ord-item-main">
+                      <div class="ord-item-name">${esc(i['Item name'])}</div>
+                      <div class="ord-meta-row">
+                        ${openOrd ? `<span class="ord-pill ord-pill-onorder">On order · ${esc(openOrd['Supplier'] || sup)}</span>` : ''}
+                        <span class="ord-pill ${isOut ? 'ord-pill-out' : 'ord-pill-low'}">${isOut ? 'Out' : 'Low'}</span>
+                        <span>${onHand} left · par ${esc(parRaw)}</span>
+                      </div>
+                      ${isChecked ? `
+                        <div class="ord-controls">
+                          <div class="ord-stepper">
+                            <button type="button" class="ord-step-btn" onclick="stepOrdQty(${i.id}, -1)">−</button>
+                            <span class="ord-qty-val">${curQty}</span>
+                            <button type="button" class="ord-step-btn" onclick="stepOrdQty(${i.id}, 1)">+</button>
+                            <span style="color:#555;font-size:0.86rem;">${esc(unitLabel)}</span>
+                          </div>
+                          <select class="ord-sup-select" onchange="tempSwitchSupplier(${i.id}, this.value)">
+                            ${allSups.map(s => `<option value="${esc(s)}" ${s === sup ? 'selected' : ''}>${esc(s)}${s === usualSup ? ' (usual)' : ''}</option>`).join('')}
+                          </select>
+                        </div>` : ''}
+                    </div>
+                  </div>`;
+              }).join('')}
+            </div>
           </div>`;
-      }).join('') || '<div class="card" style="color:var(--muted);padding:14px;">Ordering is empty. Tap +Ord on any Inventory item to add it here.</div>';
+      }).join('') || '<div class="card" style="color:var(--muted);padding:16px;text-align:center;">All items are stocked! No Low or Out items right now.</div>';
+
+      updateOrdTickedBar();
     }
 
-    function startWaOrder(sup, idx) {
-      const cbs = Array.from(document.querySelectorAll('#supgrp-' + idx + ' .grp-cb:checked'));
-      if (!cbs.length) return alert('Select at least one item.');
+    function startWaOrder(sup) {
+      const queued = (DATA.inventory || []).filter(i =>
+        (TEMP_SUPPLIER_OVERRIDES[i.id] || i['Supplier'] || 'Unassigned') === sup && ORD_TICKED[i.id]
+      );
+      if (!queued.length) return alert('Tick at least one item.');
       const eta = prompt('Expected delivery (e.g., Tomorrow 10:00 AM):', 'Tomorrow 10:00 AM');
       if (eta === null) return;
 
-      const items = cbs.map(cb => ({ name: cb.dataset.name, qty: Math.max(1, parseInt(cb.dataset.qty, 10) || 1), unit: 'Unit', packSize: '' }));
+      const items = queued.map(i => ({
+        name: i['Item name'],
+        qty: ORD_TICKED[i.id].qty,
+        unit: String(i['Unit'] || 'Unit')
+      }));
       const phone = String((DATA.suppliers.find(s => s['Supplier'] === sup) || {})['Phone'] || '').replace(/\D/g, '');
       const lines = items.map(x => `• ${x.name} – ${x.qty}`).join('\n');
       const msg = `The Gully Bites – Order Request\n\nHello,\n\nWe would like to place the following order:\n\n${lines}\n\nExpected Delivery: ${eta}\n\nThank you!\nThe Gully Bites Team`;
@@ -1082,6 +1303,8 @@
         const order = PENDING_WA_ORDER, nowLabel = nowTimeShort();
         order.items.forEach((it, idx) => {
           DATA.orders.unshift({ id: 'tmp-' + Date.now() + '-' + idx, 'Ordered': nowLabel, 'Supplier': order.supplier, 'Item': it.name, 'Ordered qty': String(it.qty), 'Arrived qty': '', 'Delivery note': 'In Order' });
+          const inv = DATA.inventory.find(x => x['Item name'] === it.name);
+          if (inv) delete ORD_TICKED[inv.id];
         });
         renderSupplierGroups(); renderOnTheWay(); updateBadges();
         postBg({ action: 'logOrderSent', supplier: order.supplier, items: order.items, expectedDelivery: order.expectedDelivery }).then(res => {
@@ -1124,7 +1347,7 @@
           if (parVal > 0 && newOnHand >= parVal) {
             invItem['Low Since'] = '';
           }
-          MANUAL_ORDER_IDS.delete(Number(invItem.id));
+          delete ORD_TICKED[invItem.id];
         }
       }
 
@@ -1315,7 +1538,7 @@
       }
     }
 
-        document.addEventListener('DOMContentLoaded', async () => {
+    document.addEventListener('DOMContentLoaded', async () => {
       const savedUser = localStorage.getItem('tgb_saved_user');
       if (savedUser) {
         const uInp = document.getElementById('loginUser');
@@ -1348,7 +1571,7 @@
         } catch (e) {}
       }
 
-            // 2. Otherwise, auto-trigger Face ID / Fingerprint if enabled on this phone
+      // 2. Otherwise, auto-trigger Face ID / Fingerprint if enabled on this phone
       if (hasBio) {
         setTimeout(() => {
           if (document.getElementById('loginOverlay').style.display !== 'none') {
